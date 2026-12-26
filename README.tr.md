@@ -17,6 +17,19 @@ Yükleme yok, sunucu yok, derleme adımı yok: `index.html` dosyasını açın v
 
 **Canlı araç:** Bu depoda GitHub Pages'i etkinleştirin (aşağıya bakın); uygulama GitHub sunucularında ücretsiz olarak barındırılır.
 
+## Hızlı başlangıç
+
+**Kurulumsuz kullanım:** [canlı aracı](https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/) açın veya `index.html` dosyasını indirip doğrudan tarayıcınızda (`file://`) çalıştırın.
+
+**Yerel geliştirme (Node.js 22+):**
+
+```bash
+make install   # Sabitlenmiş esbuild geliştirme bağımlılığını kurar
+make build     # src/ kaynaklarından tek dosya index.html üretir
+make ci        # Derleme tazeliğini ve 22 regresyon testini çalıştırır
+make serve     # http://127.0.0.1:8765/index.html adresinde önizleme açar
+```
+
 ## Nasıl çalışır
 
 ![PNG'den SVG, STL ve 3MF dönüşüm akışı](docs/diagrams/pipeline.svg)

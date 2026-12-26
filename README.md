@@ -17,6 +17,19 @@ No upload, no backend, no build step — open `index.html` and it works.
 
 **Live tool:** enable GitHub Pages on this repo (see below) and it's hosted for free on GitHub's own servers.
 
+## Quick Start
+
+**Use immediately (no installation):** open the [live tool](https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/) or download and open `index.html` directly in any browser (`file://`).
+
+**Local development (Node.js 22+):**
+
+```bash
+make install   # Install pinned esbuild devDependency
+make build     # Regenerate standalone index.html from src/
+make ci        # Verify build freshness and run all 22 regression tests
+make serve     # Preview at http://127.0.0.1:8765/index.html
+```
+
 ## How it works
 
 ![PNG to SVG, STL, and 3MF conversion pipeline](docs/diagrams/pipeline.svg)
