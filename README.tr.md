@@ -1,15 +1,14 @@
 [English](./README.md)
 
-Aracı indirmek istemiyorsanız doğrudan şu adresten kullanabilirsiniz:
-https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/
-
 <p align="center">
   <img src="docs/diagrams/logo-3d.svg" alt="logo.png dosyasının 3D çok renkli ekstrüzyon sembolü" width="128" />
 </p>
 
 # PNGtoSVG-Multicolor-Printing
-
 PNG dosyalarını SVG'ye dönüştüren, ardından her renk için ayrı STL dosyaları oluşturan ve PNG dosyalarını çok renkli 3D baskı için hazırlamaya yarayan deneysel bir araçtır. Uygulama açık kaynaklıdır ve MIT lisansı altındadır.
+
+Aracı indirmek istemiyorsanız doğrudan şu adresten kullanabilirsiniz:
+https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/
 
 SORUMLULUK REDDİ: Bu uygulama yapay zeka yardımıyla geliştirilmiştir. Etik nedenlerle yapay zekadan kaçınıyorsanız bunu tamamen anlayışla karşılıyorum.
 
