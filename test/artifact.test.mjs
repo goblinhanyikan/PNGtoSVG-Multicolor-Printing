@@ -52,6 +52,11 @@ describe('Standalone index.html Artifact', () => {
     assert.ok(fs.existsSync(path.join(root, 'sw.js')), 'missing sw.js');
     assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'), 'missing manifest link in index.html');
     assert.ok(html.includes("register('./sw.js')") || html.includes('register("./sw.js")'), 'missing sw.js registration');
+
+    const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
+    const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+    assert.ok(robots.includes('sitemap.xml'), 'robots.txt must reference sitemap.xml');
+    assert.ok(sitemap.includes('goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/'), 'sitemap.xml missing canonical URL');
   });
 
   it('produces identical SVG and binary STL to src/ ES modules and valid 3MF', async () => {
