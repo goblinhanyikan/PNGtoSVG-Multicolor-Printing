@@ -11,7 +11,8 @@ import {
   validate3MFSlicerMetadata,
   validateZipAndXmlWithPython
 } from './validators.mjs';
-import { vectorize } from '../src/core/vectorize.js';
+import { vectorize, extractPixelPayload, vectorizePixels } from '../src/core/vectorize.js';
+import { runVectorizeAsync } from '../src/core/worker-client.js';
 import { activeLayers, mergeColorLayers } from '../src/core/layers.js';
 import { buildBasePlateLayer } from '../src/geometry/base-plate.js';
 import { renderIsometric3DPreview } from '../src/exporters/preview3d.js';
@@ -371,6 +372,17 @@ describe('3MF Package & Bundled STL ZIP Regressions', () => {
     assert.ok(svg.startsWith('<svg ') && svg.endsWith('</svg>'));
     assert.ok(svg.includes('#dc2828') && svg.includes('#285adc') && svg.includes('#111111'));
     assert.ok(svg.includes('<polygon '));
+  });
+
+  it('produces identical SVG via vectorizePixels and runVectorizeAsync sync fallback', async () => {
+    const fixture = FIXTURES.fourColorJunction;
+    const opts = defaultOpts({ smooth: 0, depixel: 0 });
+    const syncRes = app.vectorize(fixture.image, opts);
+    const payload = extractPixelPayload(fixture.image, opts);
+    const pixRes = vectorizePixels(payload, opts);
+    const asyncRes = await runVectorizeAsync(payload, opts);
+    assert.equal(pixRes.svgString, syncRes.svgString);
+    assert.equal(asyncRes.svgString, syncRes.svgString);
   });
 });
 

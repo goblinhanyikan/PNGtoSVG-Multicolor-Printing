@@ -1,5 +1,6 @@
 import { createI18n } from '../i18n/index.js';
-import { vectorize } from '../core/vectorize.js';
+import { vectorize, extractPixelPayload } from '../core/vectorize.js';
+import { runVectorizeAsync, cancelVectorize } from '../core/worker-client.js';
 import { activeLayers, mergeColorLayers } from '../core/layers.js';
 import { buildBasePlateLayer } from '../geometry/base-plate.js';
 import { layerToSTL } from '../exporters/stl.js';
@@ -161,12 +162,12 @@ export function initApp() {
     if (!sourceImg) return;
     run.disabled = true;
     status.innerHTML = '<span class="spin"></span><span data-i18n="statusTracing">' + t('statusTracing') + '</span>';
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         const pf = printFriendly.checked;
         const mode = pf ? 'color' : modeSelect.value;
         const k = pf ? printFriendlyColorCount() : parseInt(colorsSlider.value, 10);
-        const result = vectorize(sourceImg, {
+        const opts = {
           mode,
           k,
           maxDim: parseInt(sizeSlider.value, 10),
@@ -176,7 +177,9 @@ export function initApp() {
           ink: $('ink').value,
           smooth: parseFloat(smoothSlider.value),
           depixel: parseInt(depixelSlider.value, 10)
-        });
+        };
+        const payload = extractPixelPayload(sourceImg, opts);
+        const result = await runVectorizeAsync(payload, opts);
         status.textContent = '';
         if (!result.layers.length){
           resetOutput('placeholderEmpty');

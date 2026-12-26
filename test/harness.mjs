@@ -92,7 +92,7 @@ export function loadApp({ transformAppScript } = {}) {
     .map(m => m[2]);
 
   const appIdx = inlineScripts.findIndex(
-    s => s.includes('function vectorize(') && s.includes('function layersTo3MF(')
+    s => (s.includes('function vectorize(') || s.includes('function vectorizePixels(')) && s.includes('function layersTo3MF(')
   );
   if (appIdx === -1) {
     throw new Error(
@@ -110,7 +110,7 @@ export function loadApp({ transformAppScript } = {}) {
     );
   }
 
-  const exportSnippet = `\nwindow.__testExports = { ${REQUIRED_EXPORTS.join(', ')} };\n})();`;
+  const exportSnippet = `\nwindow.__testExports = { ${REQUIRED_EXPORTS.filter(n => n !== 'vectorize').join(', ')}, vectorize: typeof vectorize === 'function' ? vectorize : (img, opts) => vectorizePixels(extractPixelPayload(img, opts), opts) };\n})();`;
   const instrumentedApp = appScript.replace(iifeClose, exportSnippet);
 
   const elements = new Map();

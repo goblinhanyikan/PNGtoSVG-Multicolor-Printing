@@ -4,9 +4,8 @@ import { readPixelBlocks, cleanLabels } from '../geometry/clean-labels.js';
 import { fitCurves } from '../geometry/fit-curves.js';
 import { hexToRgb, rgbToHex, buildLoopPath } from '../exporters/svg.js';
 
-function vectorize(img, opts){
-  const { mode, k, maxDim, alphaCutoff, threshold, invert, ink, smooth, depixel } = opts;
-
+function extractPixelPayload(img, opts){
+  const { maxDim, depixel } = opts;
   // 1. draw to canvas, downscaled to maxDim on the long edge
   const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
   const outW = Math.max(1, Math.round(img.width * scale));
@@ -22,6 +21,11 @@ function vectorize(img, opts){
     ctx.drawImage(img, 0, 0, w, h);
     data = ctx.getImageData(0, 0, w, h).data;
   }
+  return { data, w, h, outW, outH, isPixelArt: !!blocks };
+}
+
+function vectorizePixels({ data, w, h, outW, outH, isPixelArt }, opts){
+  const { mode, k, alphaCutoff, threshold, invert, ink, smooth, depixel } = opts;
 
   const n = w * h;
   const isOpaque = new Uint8Array(n);
@@ -56,14 +60,9 @@ function vectorize(img, opts){
   let totalNodes = 0;
   let totalPaths = 0;
 
-  // trace with the full label map (not just a yes/no mask) so each
-  // boundary edge can be classified as facing the background ('outer')
-  // or facing another opaque color ('inner'). Only 'outer' corners get
-  // rounded later — seams between two colors must stay exact, or a
-  // gap opens between them (fatal for multi-color/multi-material prints).
-  if (depixel > 0) labels = cleanLabels(labels, palette, data, w, h, depixel, !!blocks);
+  if (depixel > 0) labels = cleanLabels(labels, palette, data, w, h, depixel, isPixelArt);
   const loopsByColor = traceLoops(labels, w, h, palette.length);
-  if (depixel > 0) fitCurves(loopsByColor, labels, w, h, depixel, smooth, !!blocks);
+  if (depixel > 0) fitCurves(loopsByColor, labels, w, h, depixel, smooth, isPixelArt);
   for (let c = 0; c < palette.length; c++){
     const loops = loopsByColor[c];
     if (loops.length === 0) continue;
@@ -86,10 +85,7 @@ function vectorize(img, opts){
   svgParts.push('</svg>');
   const svgString = svgParts.join('');
 
-  // 5. also compose one standalone SVG per color, sharing the exact same
-  // viewBox/width/height as the merged one — so if you drop all of them
-  // into the same slicer project at the same scale, they land in
-  // register and reassemble into the original image.
+  // 5. compose one standalone SVG per color sharing the same viewBox/dimensions
   const layers = pathsByColor.map(p => {
     const [r,g,b] = p.color;
     const hex = rgbToHex(r,g,b);
@@ -104,4 +100,8 @@ function vectorize(img, opts){
   };
 }
 
-export { vectorize };
+function vectorize(img, opts){
+  return vectorizePixels(extractPixelPayload(img, opts), opts);
+}
+
+export { vectorize, extractPixelPayload, vectorizePixels };

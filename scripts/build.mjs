@@ -8,18 +8,32 @@ const ROOT = path.resolve(__dirname, '..');
 const TEMPLATE_PATH = path.join(ROOT, 'src', 'template.html');
 const CSS_PATH = path.join(ROOT, 'src', 'styles', 'main.css');
 const ENTRY_PATH = path.join(ROOT, 'src', 'main.js');
+const WORKER_ENTRY_PATH = path.join(ROOT, 'src', 'core', 'vectorize-worker.js');
 const OUT_PATH = path.join(ROOT, 'index.html');
 
 const GENERATED_BANNER =
   '<!-- GENERATED FILE — do not edit directly. Edit files under src/ and run: npm run build -->';
 
 export async function buildStandaloneHtml() {
+  const workerResult = await esbuild.build({
+    entryPoints: [WORKER_ENTRY_PATH],
+    bundle: true,
+    format: 'iife',
+    target: ['es2020'],
+    minify: true,
+    write: false
+  });
+  const workerCode = workerResult.outputFiles[0].text.trimEnd();
+
   const result = await esbuild.build({
     entryPoints: [ENTRY_PATH],
     bundle: true,
     format: 'iife',
     target: ['es2020'],
     legalComments: 'inline',
+    define: {
+      __WORKER_SOURCE__: JSON.stringify(workerCode)
+    },
     write: false
   });
 
