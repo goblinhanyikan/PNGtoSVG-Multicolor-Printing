@@ -88,7 +88,7 @@ export function loadApp({ transformAppScript } = {}) {
 
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
   const inlineScripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
-    .filter(m => !/\bsrc\s*=/i.test(m[1] || ''))
+    .filter(m => !/\bsrc\s*=/i.test(m[1] || '') && !/\btype\s*=\s*["']?application\/ld\+json/i.test(m[1] || ''))
     .map(m => m[2]);
 
   const appIdx = inlineScripts.findIndex(

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/sitemap.xml
