@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a tracing, geometry, export, or UI bug.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Description
+      description: What happened versus what you expected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Include settings (Mode, Color count, Max working size, Corner smoothing, De-pixelate, Print width, Layer thickness) and attach a small PNG if possible.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, and Slicer (if applicable)
+      placeholder: "e.g. Chrome 131, macOS 15, OrcaSlicer 2.2 (or file:// vs GitHub Pages)"
+    validations:
+      required: true

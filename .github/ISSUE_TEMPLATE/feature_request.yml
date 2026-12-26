@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a focused improvement that preserves offline single-file operation.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow or printing problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Keep in mind the app runs 100% client-side in a standalone index.html with zero runtime dependencies.
+    validations:
+      required: true

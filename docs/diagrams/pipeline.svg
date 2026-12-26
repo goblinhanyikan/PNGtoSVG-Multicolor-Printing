@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 880 316" width="880" height="316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pipeline-title pipeline-desc" id="pipeline-root">
+        <title id="pipeline-title">PNG to SVG, STL, and 3MF Conversion Pipeline</title>
+        <desc id="pipeline-desc">Client-side pipeline converting a PNG raster into quantized color masks, traced boundary loops, optional curve fitting, and aligned SVG, STL, or 3MF exports.</desc>
+        <defs>
+      <style>#pipeline-root { --color-paper:   #120811;
+      --color-paper-2: #1B0C1A;
+      --color-ink:     #F5EEF4;
+      --color-muted:   #C8B0C4;
+      --color-soft:    #B698B1;
+      --color-rule:    #4A2547;
+      --color-accent:  #F4C8EE;
+      --color-link:    #E08AD6;
+      --font-sans:     system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono:     ui-monospace, Consolas, Menlo, monospace; }
+      #pipeline-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #pipeline-root .diagram-container { width: 100%; overflow-x: auto; }
+      #pipeline-root .node-name { font-family: var(--font-sans); font-size: 14px; font-weight: 600; fill: #F5EEF4; }
+      #pipeline-root .sublabel { font-family: var(--font-mono); font-size: 11px; font-weight: 400; fill: #C8B0C4; }
+      #pipeline-root .tag-text { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.08em; fill: #B698B1; }
+      #pipeline-root .tag-accent { fill: #F4C8EE; }
+      #pipeline-root .arrow-label { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.06em; fill: #C8B0C4; }
+      #pipeline-root .legend-text { font-family: var(--font-mono); font-size: 10px; fill: #B698B1; }
+      @media print {
+#pipeline-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#C8B0C4"/></marker>
+          <marker id="pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#F4C8EE"/></marker>
+          <pattern id="pipeline-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.9" fill="#F4C8EE" fill-opacity="0.10"/>
+          </pattern>
+        </defs>
+
+        <!-- Background -->
+        <rect width="880" height="316" fill="#120811"/>
+        <rect width="880" height="316" fill="url(#pipeline-dots)"/>
+
+        <!-- Title strip -->
+        <text x="28" y="32" class="tag-text">CLIENT-SIDE PIPELINE · ZERO SERVER · ZERO UPLOAD</text>
+
+        <!-- Connectors (drawn before nodes) -->
+        <line x1="160" y1="96" x2="196" y2="96" stroke="#C8B0C4" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+        <line x1="336" y1="96" x2="372" y2="96" stroke="#F4C8EE" stroke-width="1.75" marker-end="url(#pipeline-arrow-accent)"/>
+        <line x1="520" y1="96" x2="556" y2="96" stroke="#C8B0C4" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#pipeline-arrow)"/>
+        <line x1="700" y1="96" x2="736" y2="96" stroke="#F4C8EE" stroke-width="1.75" marker-end="url(#pipeline-arrow-accent)"/>
+
+        <!-- Direct pixel-accurate bypass (smooth=0, depixel=0) -->
+        <path d="M 444 136 L 444 176 Q 444 184 452 184 L 788 184 Q 796 184 796 176 L 796 136"
+              fill="none" stroke="#C8B0C4" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#pipeline-arrow)"/>
+        <rect x="564" y="192" width="112" height="18" rx="2" fill="#120811"/>
+        <text x="620" y="204" text-anchor="middle" class="arrow-label">DIRECT PIXELS</text>
+
+        <!-- Node 1: PNG Input -->
+        <g>
+          <rect x="28" y="56" width="132" height="80" rx="6" fill="#120811"/>
+          <rect x="28" y="56" width="132" height="80" rx="6" fill="#1B0C1A" stroke="#4A2547" stroke-width="1.25"/>
+          <rect x="40" y="68" width="44" height="16" rx="2" fill="#241022"/>
+          <text x="62" y="79" text-anchor="middle" class="tag-text">INPUT</text>
+          <text x="94" y="104" text-anchor="middle" class="node-name">PNG Raster</text>
+          <text x="94" y="122" text-anchor="middle" class="sublabel">RGBA canvas</text>
+        </g>
+
+        <!-- Node 2: Quantize -->
+        <g>
+          <rect x="196" y="56" width="140" height="80" rx="6" fill="#120811"/>
+          <rect x="196" y="56" width="140" height="80" rx="6" fill="#1B0C1A" stroke="#4A2547" stroke-width="1.25"/>
+          <rect x="208" y="68" width="40" height="16" rx="2" fill="#241022"/>
+          <text x="228" y="79" text-anchor="middle" class="tag-text">CORE</text>
+          <text x="266" y="104" text-anchor="middle" class="node-name">Quantize</text>
+          <text x="266" y="122" text-anchor="middle" class="sublabel">k-means++ palette</text>
+        </g>
+
+        <!-- Node 3: Mask & Trace (Focal 1) -->
+        <g>
+          <rect x="372" y="56" width="148" height="80" rx="6" fill="#120811"/>
+          <rect x="372" y="56" width="148" height="80" rx="6" fill="#241022" stroke="#F4C8EE" stroke-width="1.75"/>
+          <rect x="384" y="68" width="60" height="16" rx="2" fill="#341A32"/>
+          <text x="414" y="79" text-anchor="middle" class="tag-text tag-accent">GEOMETRY</text>
+          <text x="446" y="104" text-anchor="middle" class="node-name">Mask &amp; Trace</text>
+          <text x="446" y="122" text-anchor="middle" class="sublabel">4-connected loops</text>
+        </g>
+
+        <!-- Node 4: Smooth / Fit (Optional) -->
+        <g>
+          <rect x="556" y="56" width="144" height="80" rx="6" fill="#120811"/>
+          <rect x="556" y="56" width="144" height="80" rx="6" fill="#1B0C1A" stroke="#4A2547" stroke-width="1.25" stroke-dasharray="5,4"/>
+          <rect x="568" y="68" width="60" height="16" rx="2" fill="#241022"/>
+          <text x="598" y="79" text-anchor="middle" class="tag-text">OPTIONAL</text>
+          <text x="628" y="104" text-anchor="middle" class="node-name">Smooth / Fit</text>
+          <text x="628" y="122" text-anchor="middle" class="sublabel">outer / De-pixelate</text>
+        </g>
+
+        <!-- Node 5: Export (Focal 2) -->
+        <g>
+          <rect x="736" y="56" width="116" height="80" rx="6" fill="#120811"/>
+          <rect x="736" y="56" width="116" height="80" rx="6" fill="#241022" stroke="#F4C8EE" stroke-width="1.75"/>
+          <rect x="748" y="68" width="52" height="16" rx="2" fill="#341A32"/>
+          <text x="774" y="79" text-anchor="middle" class="tag-text tag-accent">EXPORT</text>
+          <text x="794" y="104" text-anchor="middle" class="node-name">SVG / 3D</text>
+          <text x="794" y="122" text-anchor="middle" class="sublabel">STL · 3MF · ZIP</text>
+        </g>
+
+        <!-- Bottom Legend Strip -->
+        <line x1="28" y1="248" x2="852" y2="248" stroke="#4A2547" stroke-width="1"/>
+        <rect x="28" y="268" width="14" height="14" rx="3" fill="#241022" stroke="#F4C8EE" stroke-width="1.5"/>
+        <text x="50" y="279" class="legend-text">Primary geometry / export stage</text>
+        <rect x="272" y="268" width="14" height="14" rx="3" fill="#1B0C1A" stroke="#4A2547" stroke-width="1.25" stroke-dasharray="4,3"/>
+        <text x="294" y="279" class="legend-text">Optional smoothing / De-pixelate</text>
+        <line x1="532" y1="275" x2="564" y2="275" stroke="#C8B0C4" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="572" y="279" class="legend-text">Pixel-accurate bypass (0 smoothing)</text>
+      </svg>
