@@ -47,6 +47,7 @@ export const tr = {
   statusTracing: 'izleniyor…',
   toggleShow: 'svg kaynağını göster',
   toggleHide: 'svg kaynağını gizle',
+  staleHint: 'Ayarlar değişti — güncellemek için Vektörleştir\u2019e tıklayın.',
   tt_drop: 'Göz atmak için tıklayın veya bir PNG dosyasını bu alana sürükleyip bırakın.',
   tt_printFriendly: 'Paleti seçilen renk sayısına sabitler ve renk başına SVG ile STL indirmeyi açar; böylece çok renkli/çok malzemeli baskı için her renk ayrı, hizalı bir parça olarak içe aktarılabilir.',
   tt_stlWidth: 'Dışa aktarılan STL için gerçek dünya genişliği (milimetre). Tüm renk katmanları aynı genişliği kullanır, böylece kalıpları hizalı kalır.',

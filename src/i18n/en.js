@@ -47,6 +47,7 @@ export const en = {
   statusTracing: 'tracing…',
   toggleShow: 'show svg source',
   toggleHide: 'hide svg source',
+  staleHint: 'Settings changed — click Vectorize to update.',
   tt_drop: 'Click to browse, or drag and drop a PNG file onto this area.',
   tt_printFriendly: 'Fixes the palette to a chosen color count and unlocks per-color SVG and STL export, so each color can be imported as a separate registered part for multi-color/multi-material printing.',
   tt_stlWidth: 'Real-world width in millimeters for the exported STL. All color layers use this same width so their meshes stay aligned.',

@@ -35,6 +35,12 @@ describe('Standalone index.html Artifact', () => {
     assert.ok(html.includes('MIT License'), 'missing MIT license notice');
   });
 
+  it('includes keyboard accessibility and live status attributes', () => {
+    assert.ok(html.includes('tabindex="0"'), 'missing keyboard focusable drop zone');
+    assert.ok(html.includes('aria-live="polite"'), 'missing aria-live status region');
+    assert.ok(html.includes('<label for="stlWidth">'), 'missing label association');
+  });
+
   it('produces identical SVG and binary STL to src/ ES modules and valid 3MF', async () => {
     const app = loadApp();
     // Provide minimal canvas shim for direct src/ vectorize() call

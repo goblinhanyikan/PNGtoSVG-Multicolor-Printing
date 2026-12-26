@@ -43,6 +43,7 @@ export function initApp() {
     colorField.style.display = (pf || isMono) ? 'none' : 'block';
     monoField.style.display = (!pf && isMono) ? 'block' : 'none';
     if (!pf) layersPanel.style.display = 'none';
+    if (lastSVG) $('staleHint').style.display = 'block';
   }
   [colorsSlider, sizeSlider, alphaSlider, threshSlider, smoothSlider, depixelSlider, printFriendlyColorsSlider]
     .forEach(el => { el.oninput = syncControls; });
@@ -70,6 +71,12 @@ export function initApp() {
   }
 
   drop.onclick = () => fileInput.click();
+  drop.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  };
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('drag'); };
   drop.ondragleave = () => drop.classList.remove('drag');
   drop.ondrop = e => {
@@ -90,6 +97,7 @@ export function initApp() {
     lastLayers = [];
     outStage.innerHTML = '<div class="placeholder" data-i18n="' + placeholderKey + '">' + t(placeholderKey) + '</div>';
     readout.style.display = 'none';
+    $('staleHint').style.display = 'none';
     codeToggle.style.display = 'none';
     codeBox.style.display = 'none';
     codeBox.value = '';
@@ -167,6 +175,7 @@ export function initApp() {
         // curves are worth seeing large, even if the image is only a few pixels wide
         outStage.classList.toggle('curves', parseInt(depixelSlider.value, 10) > 0);
         readout.style.display = 'grid';
+        $('staleHint').style.display = 'none';
         $('rColors').textContent = result.stats.colors;
         $('rPaths').textContent = result.stats.paths;
         $('rNodes').textContent = result.stats.nodes;

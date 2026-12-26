@@ -365,6 +365,21 @@
     cursor:pointer;
     text-decoration:underline;
     text-underline-offset:3px;
+    background:transparent;
+    border:none;
+    padding:0;
+    font-family:inherit;
+    display:block;
+  }
+  .stale-hint{
+    margin-top:10px;
+    font-size:10px;
+    color:var(--purple-light);
+    letter-spacing:0.4px;
+  }
+  :focus-visible{
+    outline:2px solid var(--purple-light);
+    outline-offset:2px;
   }
   textarea{
     width:100%;
@@ -498,7 +513,7 @@
   <!-- CONTROLS -->
   <div class="panel">
     <p class="panel-title" data-i18n="panelInput">Input</p>
-    <div class="drop" id="drop" data-i18n-title="tt_drop">Drop a PNG here<br>or click to browse</div>
+    <div class="drop" id="drop" role="button" tabindex="0" data-i18n-title="tt_drop">Drop a PNG here<br>or click to browse</div>
     <input type="file" id="file" accept="image/*">
     <div class="msg" id="fileMsg" role="alert" data-i18n="fileError" style="display:none;"></div>
 
@@ -511,20 +526,20 @@
     </div>
 
     <div class="field" id="stlDimsField" style="display:none;">
-      <label><span data-i18n="stlWidthLabel">Print width (mm)</span></label>
+      <label for="stlWidth"><span data-i18n="stlWidthLabel">Print width (mm)</span></label>
       <input type="number" id="stlWidth" min="1" step="1" value="100" data-i18n-title="tt_stlWidth">
-      <label style="margin-top:10px;"><span data-i18n="stlThicknessLabel">Layer thickness (mm)</span></label>
+      <label for="stlThickness" style="margin-top:10px;"><span data-i18n="stlThicknessLabel">Layer thickness (mm)</span></label>
       <input type="number" id="stlThickness" min="0.05" step="0.05" value="0.4" data-i18n-title="tt_stlThickness">
       <div class="pf-hint" data-i18n="stlHint">All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.</div>
     </div>
 
     <div class="field" id="printFriendlyColorsField" style="display:none;">
-      <label><span data-i18n="printFriendlyColorsLabel">Color count</span> <span class="val" id="printFriendlyColorsVal">4</span></label>
+      <label for="printFriendlyColors"><span data-i18n="printFriendlyColorsLabel">Color count</span> <span class="val" id="printFriendlyColorsVal">4</span></label>
       <input type="range" id="printFriendlyColors" min="2" max="8" step="1" value="4" data-i18n-title="tt_printFriendlyColors">
     </div>
 
     <div class="field" id="modeField">
-      <label data-i18n="modeLabel">Mode</label>
+      <label for="mode" data-i18n="modeLabel">Mode</label>
       <select id="mode" data-i18n-title="tt_mode">
         <option value="color" data-i18n="modeColor">Full color</option>
         <option value="mono" data-i18n="modeMono">Monochrome</option>
@@ -532,38 +547,38 @@
     </div>
 
     <div class="field" id="colorField">
-      <label><span data-i18n="paletteLabel">Palette size</span> <span class="val" id="colorsVal">8</span></label>
+      <label for="colors"><span data-i18n="paletteLabel">Palette size</span> <span class="val" id="colorsVal">8</span></label>
       <input type="range" id="colors" min="2" max="32" value="8" data-i18n-title="tt_colors">
     </div>
 
     <div class="field" id="monoField" style="display:none;">
-      <label><span data-i18n="thresholdLabel">Threshold</span> <span class="val" id="threshVal">128</span></label>
+      <label for="thresh"><span data-i18n="thresholdLabel">Threshold</span> <span class="val" id="threshVal">128</span></label>
       <input type="range" id="thresh" min="0" max="255" value="128" data-i18n-title="tt_thresh">
       <label class="check-row">
         <input type="checkbox" id="invert" data-i18n-title="tt_invert">
         <span data-i18n="invertLabel">Invert</span>
       </label>
-      <label style="margin-top:10px;" data-i18n="inkLabel">Ink color</label>
+      <label for="ink" style="margin-top:10px;" data-i18n="inkLabel">Ink color</label>
       <input type="color" id="ink" value="#111111" data-i18n-title="tt_ink">
     </div>
 
     <div class="field">
-      <label><span data-i18n="sizeLabel">Max working size (px)</span> <span class="val" id="sizeVal">300</span></label>
+      <label for="size"><span data-i18n="sizeLabel">Max working size (px)</span> <span class="val" id="sizeVal">300</span></label>
       <input type="range" id="size" min="60" max="2000" step="20" value="300" data-i18n-title="tt_size">
     </div>
 
     <div class="field">
-      <label><span data-i18n="alphaLabel">Alpha cutoff</span> <span class="val" id="alphaVal">128</span></label>
+      <label for="alpha"><span data-i18n="alphaLabel">Alpha cutoff</span> <span class="val" id="alphaVal">128</span></label>
       <input type="range" id="alpha" min="0" max="255" value="128" data-i18n-title="tt_alpha">
     </div>
 
     <div class="field">
-      <label><span data-i18n="smoothLabel">Corner smoothing</span> <span class="val" id="smoothVal">0</span></label>
+      <label for="smooth"><span data-i18n="smoothLabel">Corner smoothing</span> <span class="val" id="smoothVal">0</span></label>
       <input type="range" id="smooth" min="0" max="6" step="0.2" value="0" data-i18n-title="tt_smooth">
     </div>
 
     <div class="field">
-      <label><span data-i18n="depixelLabel">De-pixelate</span> <span class="val" id="depixelVal">0</span></label>
+      <label for="depixel"><span data-i18n="depixelLabel">De-pixelate</span> <span class="val" id="depixelVal">0</span></label>
       <input type="range" id="depixel" min="0" max="10" step="1" value="0" data-i18n-title="tt_depixel">
     </div>
 
@@ -579,7 +594,7 @@
 
   <!-- OUTPUT -->
   <div class="panel">
-    <p class="panel-title"><span data-i18n="panelOutput">Vector output</span> <span id="status"></span></p>
+    <p class="panel-title"><span data-i18n="panelOutput">Vector output</span> <span id="status" aria-live="polite"></span></p>
     <div class="stage" id="outStage"><div class="placeholder" data-i18n="placeholderAwaiting">— awaiting trace —</div></div>
     <div class="readout" id="readout" style="display:none;">
       <div><span class="k" data-i18n="statColors">colors</span><span class="v" id="rColors">–</span></div>
@@ -587,7 +602,8 @@
       <div><span class="k" data-i18n="statNodes">nodes</span><span class="v" id="rNodes">–</span></div>
       <div><span class="k" data-i18n="statSize">canvas</span><span class="v" id="rSize">–</span></div>
     </div>
-    <div class="code-toggle" id="codeToggle" data-i18n="toggleShow" style="display:none;">show svg source</div>
+    <div class="stale-hint" id="staleHint" style="display:none;" data-i18n="staleHint">Settings changed — click Vectorize to update.</div>
+    <button type="button" class="code-toggle" id="codeToggle" data-i18n="toggleShow" style="display:none;">show svg source</button>
     <textarea id="codeBox" style="display:none;" readonly></textarea>
   </div>
 
@@ -1079,6 +1095,7 @@
     statusTracing: "tracing\u2026",
     toggleShow: "show svg source",
     toggleHide: "hide svg source",
+    staleHint: "Settings changed \u2014 click Vectorize to update.",
     tt_drop: "Click to browse, or drag and drop a PNG file onto this area.",
     tt_printFriendly: "Fixes the palette to a chosen color count and unlocks per-color SVG and STL export, so each color can be imported as a separate registered part for multi-color/multi-material printing.",
     tt_stlWidth: "Real-world width in millimeters for the exported STL. All color layers use this same width so their meshes stay aligned.",
@@ -1152,6 +1169,7 @@
     statusTracing: "izleniyor\u2026",
     toggleShow: "svg kayna\u011F\u0131n\u0131 g\xF6ster",
     toggleHide: "svg kayna\u011F\u0131n\u0131 gizle",
+    staleHint: "Ayarlar de\u011Fi\u015Fti \u2014 g\xFCncellemek i\xE7in Vekt\xF6rle\u015Ftir\u2019e t\u0131klay\u0131n.",
     tt_drop: "G\xF6z atmak i\xE7in t\u0131klay\u0131n veya bir PNG dosyas\u0131n\u0131 bu alana s\xFCr\xFCkleyip b\u0131rak\u0131n.",
     tt_printFriendly: "Paleti se\xE7ilen renk say\u0131s\u0131na sabitler ve renk ba\u015F\u0131na SVG ile STL indirmeyi a\xE7ar; b\xF6ylece \xE7ok renkli/\xE7ok malzemeli bask\u0131 i\xE7in her renk ayr\u0131, hizal\u0131 bir par\xE7a olarak i\xE7e aktar\u0131labilir.",
     tt_stlWidth: "D\u0131\u015Fa aktar\u0131lan STL i\xE7in ger\xE7ek d\xFCnya geni\u015Fli\u011Fi (milimetre). T\xFCm renk katmanlar\u0131 ayn\u0131 geni\u015Fli\u011Fi kullan\u0131r, b\xF6ylece kal\u0131plar\u0131 hizal\u0131 kal\u0131r.",
@@ -3000,6 +3018,7 @@
       colorField.style.display = pf || isMono ? "none" : "block";
       monoField.style.display = !pf && isMono ? "block" : "none";
       if (!pf) layersPanel.style.display = "none";
+      if (lastSVG) $("staleHint").style.display = "block";
     }
     [colorsSlider, sizeSlider, alphaSlider, threshSlider, smoothSlider, depixelSlider, printFriendlyColorsSlider].forEach((el) => {
       el.oninput = syncControls;
@@ -3023,6 +3042,12 @@
       return parseInt(printFriendlyColorsSlider.value, 10);
     }
     drop.onclick = () => fileInput.click();
+    drop.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    };
     drop.ondragover = (e) => {
       e.preventDefault();
       drop.classList.add("drag");
@@ -3044,6 +3069,7 @@
       lastLayers = [];
       outStage.innerHTML = '<div class="placeholder" data-i18n="' + placeholderKey + '">' + t(placeholderKey) + "</div>";
       readout.style.display = "none";
+      $("staleHint").style.display = "none";
       codeToggle.style.display = "none";
       codeBox.style.display = "none";
       codeBox.value = "";
@@ -3119,6 +3145,7 @@
           outStage.innerHTML = result.svgString;
           outStage.classList.toggle("curves", parseInt(depixelSlider.value, 10) > 0);
           readout.style.display = "grid";
+          $("staleHint").style.display = "none";
           $("rColors").textContent = result.stats.colors;
           $("rPaths").textContent = result.stats.paths;
           $("rNodes").textContent = result.stats.nodes;

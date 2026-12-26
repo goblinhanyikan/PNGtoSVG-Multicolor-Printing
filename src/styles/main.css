@@ -325,6 +325,21 @@
     cursor:pointer;
     text-decoration:underline;
     text-underline-offset:3px;
+    background:transparent;
+    border:none;
+    padding:0;
+    font-family:inherit;
+    display:block;
+  }
+  .stale-hint{
+    margin-top:10px;
+    font-size:10px;
+    color:var(--purple-light);
+    letter-spacing:0.4px;
+  }
+  :focus-visible{
+    outline:2px solid var(--purple-light);
+    outline-offset:2px;
   }
   textarea{
     width:100%;
