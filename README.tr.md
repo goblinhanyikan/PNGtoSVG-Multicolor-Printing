@@ -89,6 +89,15 @@ Sağ üstteki dil düğmesi arayüzü İngilizce ve Türkçe arasında değişti
   - **Tümünü 3MF olarak indir (renkli)** — Tüm renkleri tek bir çok parçalı 3MF nesnesi altında birleştirir; standart `<basematerials>` tanımlarına ek olarak Bambu Studio / OrcaSlicer için `Metadata/*.config` filament eşlemelerini içerir.
 - Renkler arasındaki dikişler asla yuvarlatılmaz (yukarıya bakın); bu sayede yumuşatma açıkken bile komşu katmanlar aralarında boşluk olmadan tam oturur.
 
+## Uygulama Olarak Kurulum (PWA)
+
+Barındırılan site Google Chrome üzerinden çevrimdışı çalışan bağımsız bir masaüstü veya mobil uygulama olarak kurulabilir:
+
+- **Chrome (Masaüstü):** [Canlı aracı](https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/) (veya yerelde `make serve`) açın, ardından adres çubuğunun sağındaki **Yükle** simgesine tıklayın ya da Chrome menüsünden (`⋮`) -> **Yayınla, kaydet ve paylaş** -> **Sayfayı uygulama olarak yükle** yolunu izleyin.
+- **Chrome (Android):** Siteyi Chrome'da açın, menüden (`⋮`) -> **Uygulamayı yükle** (veya **Ana ekrana ekle**) seçeneğine dokunun.
+
+Kurulduktan sonra servis çalışanı (`sw.js`) uygulama kabuğunu önbelleğe alır; araç kendi penceresinde ve çevrimdışı çalışır. Doğrudan `file://` ile açma davranışı etkilenmez.
+
 ## GitHub Pages üzerinde barındırma
 
 1. Bu klasörü yeni bir GitHub deposuna gönderin.

@@ -131,6 +131,15 @@ multi-color/multi-material printing:
 - Seams between colors are never rounded (see above), so adjacent layers
   still meet exactly with no gap between them even with smoothing on.
 
+## Install as an App (PWA)
+
+The hosted site can be installed as a standalone offline desktop or mobile app in Google Chrome:
+
+- **Chrome (Desktop):** Open the [live tool](https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/) (or `make serve` locally), then click the **Install** icon on the right side of the address bar, or open the Chrome menu (`⋮`) -> **Cast, save, and share** -> **Install page as app**.
+- **Chrome (Android):** Open the site in Chrome, tap the menu (`⋮`) -> **Install app** (or **Add to Home screen**).
+
+Once installed, the service worker (`sw.js`) caches the app shell so it launches in its own window and works offline. Direct `file://` usage remains unaffected.
+
 ## Hosting on GitHub Pages
 
 1. Push this folder to a new GitHub repository.

@@ -41,6 +41,19 @@ describe('Standalone index.html Artifact', () => {
     assert.ok(html.includes('<label for="stlWidth">'), 'missing label association');
   });
 
+  it('ships valid PWA manifest, icons, and guarded service worker registration', () => {
+    const root = path.resolve(__dirname, '..');
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+    assert.equal(manifest.display, 'standalone');
+    assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+    for (const icon of manifest.icons) {
+      assert.ok(fs.existsSync(path.join(root, icon.src)), `missing manifest icon ${icon.src}`);
+    }
+    assert.ok(fs.existsSync(path.join(root, 'sw.js')), 'missing sw.js');
+    assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'), 'missing manifest link in index.html');
+    assert.ok(html.includes("register('./sw.js')") || html.includes('register("./sw.js")'), 'missing sw.js registration');
+  });
+
   it('produces identical SVG and binary STL to src/ ES modules and valid 3MF', async () => {
     const app = loadApp();
     // Provide minimal canvas shim for direct src/ vectorize() call

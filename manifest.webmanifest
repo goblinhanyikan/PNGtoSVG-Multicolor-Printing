@@ -1,0 +1,24 @@
+{
+  "name": "PNG to SVG for Multicolor Printing",
+  "short_name": "PNGtoSVG 3D",
+  "description": "Offline client-side PNG to SVG, binary STL, and colored 3MF converter for multicolor 3D printing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120811",
+  "theme_color": "#120811",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

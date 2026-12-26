@@ -5,6 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>png to svg for multicolor printing - by goblinhan yıkan</title>
 <meta name="description" content="Free, offline, client-side PNG to SVG, binary STL, and colored 3MF converter for multicolor 3D printing. No upload, no server, runs entirely in your browser.">
 <meta name="robots" content="index, follow">
@@ -3658,6 +3660,12 @@
 
   // src/main.js
   initApp();
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof location !== "undefined" && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {
+      });
+    });
+  }
 })();
 </script>
 </body>
