@@ -1,1 +1,26 @@
+# Dependencies & npm
 node_modules/
+npm-debug.log*
+.npm
+
+# Test & temporary files
+coverage/
+*.tmp
+*.bak
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# IDEs & editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environment files
+.env
+.env.*
