@@ -296,6 +296,27 @@ describe('3MF Package & Bundled STL ZIP Regressions', () => {
     }
     assert.equal(check.stdout, 'OK');
   });
+
+  it('writes configurable filamentType and XML-escaped custom layer names to 3MF', async (t) => {
+    const fixture = FIXTURES.twoAdjacentColors;
+    const res = app.vectorize(fixture.image, defaultOpts({ smooth: 0 }));
+    res.layers[0].name = 'Red & <Primary>';
+    const bytes = await blobToBytes(
+      app.layersTo3MF(res.layers, WIDTH_MM, THICKNESS_MM, { filamentType: 'PETG' })
+    );
+    const core = validate3MFCore(bytes, {
+      expectedColors: fixture.expected.colors,
+      expectedThicknessMM: THICKNESS_MM
+    });
+    validate3MFSlicerMetadata(core);
+    const proj = JSON.parse(new TextDecoder().decode(core.entries.get('Metadata/project_settings.config')));
+    assert.deepEqual(proj.filament_type, ['PETG', 'PETG']);
+    assert.equal(proj.filament_settings_id[0], 'Red & <Primary>');
+
+    const check = validateZipAndXmlWithPython(bytes, ['3D/3dmodel.model', 'Metadata/model_settings.config']);
+    if (!check.available) t.skip('python3 not available');
+    else assert.equal(check.stdout, 'OK');
+  });
 });
 
 describe('De-pixelate Regression Coverage', () => {

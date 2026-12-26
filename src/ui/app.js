@@ -304,7 +304,10 @@ export function initApp() {
   });
 
   wireExportAll($('dlAll3mf'), 'downloadAll3mf', 'building3mf', () => {
-    downloadBlob(layersTo3MF(lastLayers, printWidth(), printThickness()), 'vectorized-layers.3mf');
+    downloadBlob(
+      layersTo3MF(lastLayers, printWidth(), printThickness(), { filamentType: $('filamentType').value }),
+      'vectorized-layers.3mf'
+    );
   });
 
   codeToggle.onclick = () => {

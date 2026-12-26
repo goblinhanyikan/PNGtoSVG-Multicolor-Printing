@@ -530,6 +530,13 @@
       <input type="number" id="stlWidth" min="1" step="1" value="100" data-i18n-title="tt_stlWidth">
       <label for="stlThickness" style="margin-top:10px;"><span data-i18n="stlThicknessLabel">Layer thickness (mm)</span></label>
       <input type="number" id="stlThickness" min="0.05" step="0.05" value="0.4" data-i18n-title="tt_stlThickness">
+      <label for="filamentType" style="margin-top:10px;"><span data-i18n="filamentTypeLabel">Filament type</span></label>
+      <select id="filamentType" data-i18n-title="tt_filamentType">
+        <option value="PLA">PLA</option>
+        <option value="PETG">PETG</option>
+        <option value="ABS">ABS</option>
+        <option value="TPU">TPU</option>
+      </select>
       <div class="pf-hint" data-i18n="stlHint">All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.</div>
     </div>
 
@@ -1066,6 +1073,7 @@
     printFriendlyHint: "Locks to a fixed color count and lets you download each color as its own aligned SVG or STL \u2014 import them as separate parts in your slicer for multi-color printing.",
     stlWidthLabel: "Print width (mm)",
     stlThicknessLabel: "Layer thickness (mm)",
+    filamentTypeLabel: "Filament type",
     stlHint: "All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.",
     printFriendlyColorsLabel: "Color count",
     layersTitle: "Print layers \xB7 download each color separately(Highest success rate)",
@@ -1100,6 +1108,7 @@
     tt_printFriendly: "Fixes the palette to a chosen color count and unlocks per-color SVG and STL export, so each color can be imported as a separate registered part for multi-color/multi-material printing.",
     tt_stlWidth: "Real-world width in millimeters for the exported STL. All color layers use this same width so their meshes stay aligned.",
     tt_stlThickness: "Extrusion height in millimeters for every color layer\u2019s STL solid. All layers share this thickness so they sit flush together.",
+    tt_filamentType: "Filament material recorded in 3MF slicer metadata (PLA, PETG, ABS, or TPU).",
     tt_printFriendlyColors: "Number of distinct colors to extract from the image when print-friendly mode is on.",
     tt_mode: "Full color traces multiple colors via palette extraction; Monochrome traces a single ink color using a brightness threshold.",
     tt_colors: "Number of colors the palette extraction (k-means) will try to find in the image.",
@@ -1140,6 +1149,7 @@
     printFriendlyHint: "Renk say\u0131s\u0131n\u0131 sabitler ve her rengi kendi hizalanm\u0131\u015F SVG veya STL dosyas\u0131 olarak indirmenizi sa\u011Flar \u2014 \xE7ok renkli bask\u0131 i\xE7in bunlar\u0131 dilimleyicinize ayr\u0131 par\xE7alar olarak aktar\u0131n.",
     stlWidthLabel: "Bask\u0131 geni\u015Fli\u011Fi (mm)",
     stlThicknessLabel: "Katman kal\u0131nl\u0131\u011F\u0131 (mm)",
+    filamentTypeLabel: "Filament tipi",
     stlHint: "T\xFCm renk katmanlar\u0131 bu geni\u015Flik ve kal\u0131nl\u0131\u011F\u0131 payla\u015F\u0131r, b\xF6ylece STL dosyalar\u0131 dilimleyicinizde birlikte y\xFCklendi\u011Finde hizal\u0131 kal\u0131r.",
     printFriendlyColorsLabel: "Renk say\u0131s\u0131",
     layersTitle: "Bask\u0131 katmanlar\u0131 \xB7 her rengi ayr\u0131 ayr\u0131 indirin(Ba\u015Far\u0131 oran\u0131 en y\xFCksek)",
@@ -1174,6 +1184,7 @@
     tt_printFriendly: "Paleti se\xE7ilen renk say\u0131s\u0131na sabitler ve renk ba\u015F\u0131na SVG ile STL indirmeyi a\xE7ar; b\xF6ylece \xE7ok renkli/\xE7ok malzemeli bask\u0131 i\xE7in her renk ayr\u0131, hizal\u0131 bir par\xE7a olarak i\xE7e aktar\u0131labilir.",
     tt_stlWidth: "D\u0131\u015Fa aktar\u0131lan STL i\xE7in ger\xE7ek d\xFCnya geni\u015Fli\u011Fi (milimetre). T\xFCm renk katmanlar\u0131 ayn\u0131 geni\u015Fli\u011Fi kullan\u0131r, b\xF6ylece kal\u0131plar\u0131 hizal\u0131 kal\u0131r.",
     tt_stlThickness: "Her renk katman\u0131n\u0131n STL kat\u0131s\u0131 i\xE7in ekstr\xFCzyon y\xFCksekli\u011Fi (milimetre). T\xFCm katmanlar ayn\u0131 kal\u0131nl\u0131\u011F\u0131 payla\u015F\u0131r, b\xF6ylece birbirine tam oturur.",
+    tt_filamentType: "3MF dilimleyici \xFCstverisine yaz\u0131lacak filament malzemesi (PLA, PETG, ABS veya TPU).",
     tt_printFriendlyColors: "3D bask\u0131ya uygun mod a\xE7\u0131kken g\xF6r\xFCnt\xFCden \xE7\u0131kar\u0131lacak farkl\u0131 renk say\u0131s\u0131.",
     tt_mode: "Tam renkli, palet \xE7\u0131karma yoluyla birden \xE7ok rengi izler; Tek renk, parlakl\u0131k e\u015Fi\u011Fi kullanarak tek bir m\xFCrekkep rengini izler.",
     tt_colors: "Palet \xE7\u0131karman\u0131n (k-means) g\xF6r\xFCnt\xFCde bulmaya \xE7al\u0131\u015Faca\u011F\u0131 renk say\u0131s\u0131.",
@@ -2904,19 +2915,24 @@
   }
 
   // src/exporters/threemf.js
-  function buildProjectSettingsConfig(layers) {
+  function escapeXml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  function buildProjectSettingsConfig(layers, opts = {}) {
+    const material = opts.filamentType || "PLA";
     const obj = {
       filament_colour: layers.map((l) => l.hex.toUpperCase()),
-      filament_type: layers.map(() => "PLA"),
-      filament_settings_id: layers.map((l, i) => "Color " + (i + 1))
+      filament_type: layers.map(() => material),
+      filament_settings_id: layers.map((l, i) => l.name || "Color " + (i + 1))
     };
     return JSON.stringify(obj, null, 4);
   }
   function buildModelSettingsConfig(parentObjId, partObjIds, layers) {
     const identity4x4 = "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1";
-    const partTags = partObjIds.map(
-      (partId, i) => '<part id="' + partId + '" subtype="normal_part"><metadata key="name" value="Color ' + (i + 1) + " " + layers[i].hex.toUpperCase() + '"/><metadata key="matrix" value="' + identity4x4 + '"/><metadata key="source_file" value=""/><metadata key="extruder" value="' + (i + 1) + '"/></part>'
-    ).join("");
+    const partTags = partObjIds.map((partId, i) => {
+      const label = escapeXml(layers[i].name || "Color " + (i + 1) + " " + layers[i].hex.toUpperCase());
+      return '<part id="' + partId + '" subtype="normal_part"><metadata key="name" value="' + label + '"/><metadata key="matrix" value="' + identity4x4 + '"/><metadata key="source_file" value=""/><metadata key="extruder" value="' + (i + 1) + '"/></part>';
+    }).join("");
     return '<?xml version="1.0" encoding="UTF-8"?><config><object id="' + parentObjId + '"><metadata key="name" value="Vectorized Multicolor Object"/><metadata key="extruder" value="1"/>' + partTags + '</object><plate><metadata key="plater_id" value="1"/><metadata key="plater_name" value=""/><metadata key="locked" value="false"/><model_instance><metadata key="object_id" value="' + parentObjId + '"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="1"/></model_instance></plate></config>';
   }
   function* mesh3MFChunks({ verts, tris }) {
@@ -2948,11 +2964,12 @@
       return (c === "x" ? r : r & 3 | 8).toString(16);
     });
   }
-  function layersTo3MF(layers, printWidthMM, thicknessMM) {
+  function layersTo3MF(layers, printWidthMM, thicknessMM, opts = {}) {
     const materialsId = 1;
-    const baseTags = layers.map(
-      (l, i) => '<base name="Color ' + (i + 1) + " " + l.hex.toUpperCase() + '" displaycolor="' + l.hex.toUpperCase() + 'FF"/>'
-    ).join("");
+    const baseTags = layers.map((l, i) => {
+      const label = escapeXml(l.name || "Color " + (i + 1) + " " + l.hex.toUpperCase());
+      return '<base name="' + label + '" displaycolor="' + l.hex.toUpperCase() + 'FF"/>';
+    }).join("");
     const componentTags = [];
     const partObjIds = [];
     layers.forEach((layer, i) => {
@@ -2973,7 +2990,7 @@
     }
     const contentTypesXML = '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/octet-stream"/></Types>';
     const relsXML = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
-    const projectSettingsConfig = buildProjectSettingsConfig(layers);
+    const projectSettingsConfig = buildProjectSettingsConfig(layers, opts);
     const modelSettingsConfig = buildModelSettingsConfig(parentObjId, partObjIds, layers);
     const files = [
       { name: "[Content_Types].xml", data: contentTypesXML },
@@ -3259,7 +3276,10 @@
       downloadBlob(makeZip(files), "vectorized-layers-stl.zip");
     });
     wireExportAll($("dlAll3mf"), "downloadAll3mf", "building3mf", () => {
-      downloadBlob(layersTo3MF(lastLayers, printWidth(), printThickness()), "vectorized-layers.3mf");
+      downloadBlob(
+        layersTo3MF(lastLayers, printWidth(), printThickness(), { filamentType: $("filamentType").value }),
+        "vectorized-layers.3mf"
+      );
     });
     codeToggle.onclick = () => {
       const showing = codeBox.style.display === "block";

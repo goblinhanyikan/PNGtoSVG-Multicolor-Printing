@@ -28,25 +28,36 @@ import { makeZip } from './zip.js';
 // names below (especially the "extruder"/"filament_colour" keys) are
 // the first place to adjust.
 // ---------------------------------------------------------------
-function buildProjectSettingsConfig(layers){
+function escapeXml(str){
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function buildProjectSettingsConfig(layers, opts = {}){
+  const material = opts.filamentType || 'PLA';
   const obj = {
     filament_colour: layers.map(l => l.hex.toUpperCase()),
-    filament_type: layers.map(() => 'PLA'),
-    filament_settings_id: layers.map((l, i) => 'Color ' + (i+1))
+    filament_type: layers.map(() => material),
+    filament_settings_id: layers.map((l, i) => l.name || ('Color ' + (i+1)))
   };
   return JSON.stringify(obj, null, 4);
 }
 
 function buildModelSettingsConfig(parentObjId, partObjIds, layers){
   const identity4x4 = '1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1';
-  const partTags = partObjIds.map((partId, i) =>
-    '<part id="' + partId + '" subtype="normal_part">' +
-    '<metadata key="name" value="Color ' + (i+1) + ' ' + layers[i].hex.toUpperCase() + '"/>' +
-    '<metadata key="matrix" value="' + identity4x4 + '"/>' +
-    '<metadata key="source_file" value=""/>' +
-    '<metadata key="extruder" value="' + (i+1) + '"/>' +
-    '</part>'
-  ).join('');
+  const partTags = partObjIds.map((partId, i) => {
+    const label = escapeXml(layers[i].name || ('Color ' + (i+1) + ' ' + layers[i].hex.toUpperCase()));
+    return '<part id="' + partId + '" subtype="normal_part">' +
+      '<metadata key="name" value="' + label + '"/>' +
+      '<metadata key="matrix" value="' + identity4x4 + '"/>' +
+      '<metadata key="source_file" value=""/>' +
+      '<metadata key="extruder" value="' + (i+1) + '"/>' +
+      '</part>';
+  }).join('');
 
   return '<?xml version="1.0" encoding="UTF-8"?>' +
     '<config>' +
@@ -131,11 +142,12 @@ function makeUUID(){
 // p:UUID and every placement (component + item) has an explicit
 // identity transform, for the same "don't rely on defaults" reasons
 // as before.
-function layersTo3MF(layers, printWidthMM, thicknessMM){
+function layersTo3MF(layers, printWidthMM, thicknessMM, opts = {}){
   const materialsId = 1;
-  const baseTags = layers.map((l, i) =>
-    '<base name="Color ' + (i+1) + ' ' + l.hex.toUpperCase() + '" displaycolor="' + l.hex.toUpperCase() + 'FF"/>'
-  ).join('');
+  const baseTags = layers.map((l, i) => {
+    const label = escapeXml(l.name || ('Color ' + (i+1) + ' ' + l.hex.toUpperCase()));
+    return '<base name="' + label + '" displaycolor="' + l.hex.toUpperCase() + 'FF"/>';
+  }).join('');
 
   const componentTags = [];
   const partObjIds = [];
@@ -187,7 +199,7 @@ function layersTo3MF(layers, printWidthMM, thicknessMM){
     '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>' +
     '</Relationships>';
 
-  const projectSettingsConfig = buildProjectSettingsConfig(layers);
+  const projectSettingsConfig = buildProjectSettingsConfig(layers, opts);
   const modelSettingsConfig = buildModelSettingsConfig(parentObjId, partObjIds, layers);
 
   const files = [
