@@ -5,6 +5,7 @@ import { buildBasePlateLayer } from '../geometry/base-plate.js';
 import { layerToSTL } from '../exporters/stl.js';
 import { layersTo3MF } from '../exporters/threemf.js';
 import { makeZip } from '../exporters/zip.js';
+import { renderIsometric3DPreview } from '../exporters/preview3d.js';
 
 export function initApp() {
   const { t, applyLang, getLang } = createI18n();
@@ -21,6 +22,7 @@ export function initApp() {
   let sourceImg = null;
   let lastSVG = null;
   let lastLayers = [];
+  let preview3D = false;
 
   const printFriendlyColorsSlider = $('printFriendlyColors');
 
@@ -104,6 +106,9 @@ export function initApp() {
   function resetOutput(placeholderKey){
     lastSVG = null;
     lastLayers = [];
+    preview3D = false;
+    $('previewModeBtn').style.display = 'none';
+    $('previewModeBtn').textContent = '3D';
     outStage.innerHTML = '<div class="placeholder" data-i18n="' + placeholderKey + '">' + t(placeholderKey) + '</div>';
     readout.style.display = 'none';
     $('staleHint').style.display = 'none';
@@ -180,6 +185,9 @@ export function initApp() {
         }
         lastSVG = result.svgString;
         lastLayers = result.layers;
+        preview3D = false;
+        $('previewModeBtn').style.display = 'inline-block';
+        $('previewModeBtn').textContent = '3D';
         outStage.innerHTML = result.svgString;
         // curves are worth seeing large, even if the image is only a few pixels wide
         outStage.classList.toggle('curves', parseInt(depixelSlider.value, 10) > 0);
@@ -379,6 +387,20 @@ export function initApp() {
       'vectorized-layers.3mf'
     );
   });
+
+  $('previewModeBtn').onclick = () => {
+    if (!lastSVG || !lastLayers.length) return;
+    preview3D = !preview3D;
+    $('previewModeBtn').textContent = preview3D ? '2D' : '3D';
+    if (preview3D){
+      const selected = activeLayers(lastLayers);
+      outStage.innerHTML = selected.length
+        ? renderIsometric3DPreview(selected, printWidth(), printThickness(), getBaseOpts())
+        : lastSVG;
+    } else {
+      outStage.innerHTML = lastSVG;
+    }
+  };
 
   codeToggle.onclick = () => {
     const showing = codeBox.style.display === 'block';

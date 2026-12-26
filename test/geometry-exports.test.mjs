@@ -14,6 +14,7 @@ import {
 import { vectorize } from '../src/core/vectorize.js';
 import { activeLayers, mergeColorLayers } from '../src/core/layers.js';
 import { buildBasePlateLayer } from '../src/geometry/base-plate.js';
+import { renderIsometric3DPreview } from '../src/exporters/preview3d.js';
 import { readPixelBlocks } from '../src/geometry/clean-labels.js';
 import { buildSolidMesh } from '../src/geometry/mesh.js';
 import { layerToSTL } from '../src/exporters/stl.js';
@@ -361,6 +362,15 @@ describe('3MF Package & Bundled STL ZIP Regressions', () => {
     assert.ok(Math.abs(parts[0].meshStats.bbox.maxZ - 1.2) < 1e-3);
     assert.ok(Math.abs(parts[1].meshStats.bbox.minZ - 1.2) < 1e-3);
     assert.ok(Math.abs(parts[1].meshStats.bbox.maxZ - 1.6) < 1e-3);
+  });
+
+  it('renders a valid isometric 3D SVG preview with layer colors and optional base plate', () => {
+    const fixture = FIXTURES.twoAdjacentColors;
+    const res = app.vectorize(fixture.image, defaultOpts({ smooth: 0 }));
+    const svg = renderIsometric3DPreview(res.layers, 100, 0.4, { baseThicknessMM: 1.2, baseColor: '#111111' });
+    assert.ok(svg.startsWith('<svg ') && svg.endsWith('</svg>'));
+    assert.ok(svg.includes('#dc2828') && svg.includes('#285adc') && svg.includes('#111111'));
+    assert.ok(svg.includes('<polygon '));
   });
 });
 

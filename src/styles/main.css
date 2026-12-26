@@ -140,7 +140,15 @@
     margin:0 0 14px;
     display:flex;
     justify-content:space-between;
+    align-items:center;
   }
+  .panel-actions{display:flex; align-items:center; gap:8px;}
+  .preview-toggle{
+    font-size:9px; letter-spacing:1px; text-transform:uppercase;
+    background:transparent; color:var(--purple-light);
+    border:1px solid var(--line); border-radius:2px; padding:2px 7px;
+  }
+  .preview-toggle:hover{border-color:var(--purple-bright);}
   .drop{
     border:1px dashed var(--line);
     border-radius:3px;
