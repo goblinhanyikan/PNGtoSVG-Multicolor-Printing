@@ -105,6 +105,8 @@ Kurulduktan sonra servis çalışanı (`sw.js`) uygulama kabuğunu önbelleğe a
 3. "Build and deployment" altında **Source** seçeneğini `Deploy from a branch`, dalı `main`, klasörü `/ (root)` olarak ayarlayın.
 4. Kaydedin. GitHub sayfayı `https://<kullanici-adiniz>.github.io/<depo-adiniz>/` adresinde yayınlar.
 
+Alternatif olarak **Source: GitHub Actions** seçeneğini seçerek `.github/workflows/pages.yml` iş akışını kullanabilirsiniz; bu akış `main` dalına her gönderimde `index.html` dosyasını derler, tüm testleri çalıştırır ve yalnızca statik web dosyalarını otomatik yayınlar.
+
 ## Geliştirme
 
 Kaynak modüller `src/` altında yer alır ve `make build` (`npm run build`) ile kök dizindeki tek dosya `index.html` çıktısına derlenir. Derleme tazeliği ve geometri regresyon testleri için `make ci` (`npm run build:check && npm test`) çalıştırın. Ayrıntılar için bkz. [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) ve [test/README.md](./test/README.md).

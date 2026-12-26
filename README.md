@@ -148,6 +148,8 @@ Once installed, the service worker (`sw.js`) caches the app shell so it launches
    branch `main`, folder `/ (root)`.
 4. Save. GitHub will publish it at `https://<your-username>.github.io/<repo-name>/`.
 
+Alternatively, select **Source: GitHub Actions** to use the included `.github/workflows/pages.yml` workflow, which automatically builds `index.html`, runs all tests, and deploys only the static web assets on every push to `main`.
+
 ## Development
 
 Source modules live under `src/` and compile into the standalone root

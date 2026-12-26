@@ -5,6 +5,7 @@ npm-debug.log*
 
 # Test & temporary files
 coverage/
+_site/
 *.tmp
 *.bak
 
