@@ -25,6 +25,8 @@ export const tr = {
   layerDl: 'İndir',
   layerDlSvg: 'SVG',
   layerDlStl: 'STL',
+  layerInclude: 'Dahil et',
+  layerMergeInto: 'Birleştir…',
   downloadAllStl: 'Tümünü STL olarak indir (.zip) (DENEYSEL)',
   downloadAll3mf: 'Tümünü 3MF olarak indir (renkli)(DENEYSEL, Renkler placeholder filament olarak eklenir.)',
   buildingZip: 'zip oluşturuluyor…',

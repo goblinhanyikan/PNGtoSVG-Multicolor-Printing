@@ -433,6 +433,15 @@
     background:var(--panel-2);
     text-align:center;
   }
+  .layer-card.disabled{opacity:0.45;}
+  .layer-toggle{
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    margin-top:6px; font-size:10px; color:var(--dim); cursor:pointer;
+  }
+  .layer-toggle input{width:auto; accent-color:var(--purple-light);}
+  .layer-merge{
+    margin-top:6px; padding:4px 6px; font-size:10px;
+  }
   .layer-stage{
     height:90px;
     display:flex; align-items:center; justify-content:center;
@@ -1080,6 +1089,8 @@
     layerDl: "Download",
     layerDlSvg: "SVG",
     layerDlStl: "STL",
+    layerInclude: "Include",
+    layerMergeInto: "Merge into\u2026",
     downloadAllStl: "Download all as STL (.zip)(EXPERIMENTAL, Success rate may vary)",
     downloadAll3mf: "Download all as 3MF (colored)(Success rate may vary)",
     buildingZip: "building zip\u2026",
@@ -1156,6 +1167,8 @@
     layerDl: "\u0130ndir",
     layerDlSvg: "SVG",
     layerDlStl: "STL",
+    layerInclude: "Dahil et",
+    layerMergeInto: "Birle\u015Ftir\u2026",
     downloadAllStl: "T\xFCm\xFCn\xFC STL olarak indir (.zip) (DENEYSEL)",
     downloadAll3mf: "T\xFCm\xFCn\xFC 3MF olarak indir (renkli)(DENEYSEL, Renkler placeholder filament olarak eklenir.)",
     buildingZip: "zip olu\u015Fturuluyor\u2026",
@@ -2663,6 +2676,28 @@
     };
   }
 
+  // src/core/layers.js
+  function activeLayers(layers) {
+    return layers.filter((l) => l.enabled !== false);
+  }
+  function mergeColorLayers(layers, fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || fromIdx >= layers.length || toIdx < 0 || toIdx >= layers.length) {
+      return layers;
+    }
+    const src = layers[fromIdx];
+    const dst = layers[toIdx];
+    const maxRegion = dst.loops.reduce((m, l) => Math.max(m, l.region), -1);
+    const offset = maxRegion + 1;
+    const shiftedLoops = src.loops.map((l) => ({ ...l, region: l.region + offset }));
+    const mergedLoops = [...dst.loops, ...shiftedLoops];
+    const d = mergedLoops.map((l) => buildLoopPath(l, dst.smooth)).join(" ");
+    const openTagMatch = dst.svgString.match(/^<svg[^>]*>/);
+    const openTag = openTagMatch ? openTagMatch[0] : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dst.w} ${dst.h}" width="${dst.w}" height="${dst.h}">`;
+    const svgString = `${openTag}<path fill-rule="evenodd" fill="${dst.hex}" d="${d}"/></svg>`;
+    const merged = { ...dst, loops: mergedLoops, svgString };
+    return layers.map((l, i) => i === toIdx ? merged : l).filter((_, i) => i !== fromIdx);
+  }
+
   // src/geometry/mesh.js
   var import_earcut = __toESM(require_earcut(), 1);
   function buildSolidMesh(layer, printWidthMM, thicknessMM) {
@@ -3204,6 +3239,45 @@
         meta.appendChild(swatch);
         meta.appendChild(hexLabel);
         card.appendChild(meta);
+        const incLabel = document.createElement("label");
+        incLabel.className = "layer-toggle";
+        const incCheck = document.createElement("input");
+        incCheck.type = "checkbox";
+        incCheck.checked = layer.enabled !== false;
+        card.classList.toggle("disabled", !incCheck.checked);
+        incCheck.onchange = () => {
+          layer.enabled = incCheck.checked;
+          card.classList.toggle("disabled", !incCheck.checked);
+        };
+        const incText = document.createElement("span");
+        incText.setAttribute("data-i18n", "layerInclude");
+        incText.textContent = t("layerInclude");
+        incLabel.appendChild(incCheck);
+        incLabel.appendChild(incText);
+        card.appendChild(incLabel);
+        if (layers.length > 1) {
+          const mergeSel = document.createElement("select");
+          mergeSel.className = "layer-merge";
+          const placeholderOpt = document.createElement("option");
+          placeholderOpt.value = "";
+          placeholderOpt.textContent = t("layerMergeInto");
+          mergeSel.appendChild(placeholderOpt);
+          layers.forEach((other, j) => {
+            if (j === i) return;
+            const opt = document.createElement("option");
+            opt.value = String(j);
+            opt.textContent = j + 1 + ": " + other.hex;
+            mergeSel.appendChild(opt);
+          });
+          mergeSel.onchange = () => {
+            const targetIdx = parseInt(mergeSel.value, 10);
+            if (Number.isInteger(targetIdx)) {
+              lastLayers = mergeColorLayers(lastLayers, i, targetIdx);
+              renderLayers(lastLayers);
+            }
+          };
+          card.appendChild(mergeSel);
+        }
         const btnRow = document.createElement("div");
         btnRow.style.display = "flex";
         btnRow.style.gap = "6px";
@@ -3266,8 +3340,10 @@
       };
     }
     wireExportAll($("dlAllStl"), "downloadAllStl", "buildingZip", () => {
+      const selected = activeLayers(lastLayers);
+      if (!selected.length) throw new Error("No active layers selected");
       const widthMM = printWidth(), thicknessMM = printThickness();
-      const files = lastLayers.map((layer, i) => ({
+      const files = selected.map((layer, i) => ({
         name: "color" + (i + 1) + "-" + layer.hex.replace("#", "") + ".stl",
         data: (function* () {
           yield layerToSTL(layer, widthMM, thicknessMM);
@@ -3276,8 +3352,10 @@
       downloadBlob(makeZip(files), "vectorized-layers-stl.zip");
     });
     wireExportAll($("dlAll3mf"), "downloadAll3mf", "building3mf", () => {
+      const selected = activeLayers(lastLayers);
+      if (!selected.length) throw new Error("No active layers selected");
       downloadBlob(
-        layersTo3MF(lastLayers, printWidth(), printThickness(), { filamentType: $("filamentType").value }),
+        layersTo3MF(selected, printWidth(), printThickness(), { filamentType: $("filamentType").value }),
         "vectorized-layers.3mf"
       );
     });

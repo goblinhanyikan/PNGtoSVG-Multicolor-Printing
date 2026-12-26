@@ -12,6 +12,7 @@ import {
   validateZipAndXmlWithPython
 } from './validators.mjs';
 import { vectorize } from '../src/core/vectorize.js';
+import { activeLayers, mergeColorLayers } from '../src/core/layers.js';
 import { readPixelBlocks } from '../src/geometry/clean-labels.js';
 import { buildSolidMesh } from '../src/geometry/mesh.js';
 import { layerToSTL } from '../src/exporters/stl.js';
@@ -316,6 +317,24 @@ describe('3MF Package & Bundled STL ZIP Regressions', () => {
     const check = validateZipAndXmlWithPython(bytes, ['3D/3dmodel.model', 'Metadata/model_settings.config']);
     if (!check.available) t.skip('python3 not available');
     else assert.equal(check.stdout, 'OK');
+  });
+
+  it('filters disabled layers and merges color layers into a watertight solid', () => {
+    const fixture = FIXTURES.threeColorJunction;
+    const res = app.vectorize(fixture.image, defaultOpts({ smooth: 0 }));
+    assert.equal(res.layers.length, 3);
+
+    res.layers[2].enabled = false;
+    assert.equal(activeLayers(res.layers).length, 2);
+    res.layers[2].enabled = true;
+
+    const merged = mergeColorLayers(res.layers, 1, 0);
+    assert.equal(merged.length, 2);
+    const scale = WIDTH_MM / fixture.image.width;
+    const stats0 = validateSolidMesh(app.buildSolidMesh(merged[0], WIDTH_MM, THICKNESS_MM), { expectedThicknessMM: THICKNESS_MM });
+    const stats1 = validateSolidMesh(app.buildSolidMesh(merged[1], WIDTH_MM, THICKNESS_MM), { expectedThicknessMM: THICKNESS_MM });
+    expectClose(stats0.volume + stats1.volume, fixture.expected.totalAreaPx * scale * scale * THICKNESS_MM, 1e-4);
+    validateBinarySTL(app.layerToSTL(merged[0], WIDTH_MM, THICKNESS_MM), { expectedThicknessMM: THICKNESS_MM });
   });
 });
 

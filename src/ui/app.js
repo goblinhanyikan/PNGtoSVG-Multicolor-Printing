@@ -1,5 +1,6 @@
 import { createI18n } from '../i18n/index.js';
 import { vectorize } from '../core/vectorize.js';
+import { activeLayers, mergeColorLayers } from '../core/layers.js';
 import { layerToSTL } from '../exporters/stl.js';
 import { layersTo3MF } from '../exporters/threemf.js';
 import { makeZip } from '../exporters/zip.js';
@@ -221,6 +222,47 @@ export function initApp() {
       meta.appendChild(hexLabel);
       card.appendChild(meta);
 
+      const incLabel = document.createElement('label');
+      incLabel.className = 'layer-toggle';
+      const incCheck = document.createElement('input');
+      incCheck.type = 'checkbox';
+      incCheck.checked = layer.enabled !== false;
+      card.classList.toggle('disabled', !incCheck.checked);
+      incCheck.onchange = () => {
+        layer.enabled = incCheck.checked;
+        card.classList.toggle('disabled', !incCheck.checked);
+      };
+      const incText = document.createElement('span');
+      incText.setAttribute('data-i18n', 'layerInclude');
+      incText.textContent = t('layerInclude');
+      incLabel.appendChild(incCheck);
+      incLabel.appendChild(incText);
+      card.appendChild(incLabel);
+
+      if (layers.length > 1){
+        const mergeSel = document.createElement('select');
+        mergeSel.className = 'layer-merge';
+        const placeholderOpt = document.createElement('option');
+        placeholderOpt.value = '';
+        placeholderOpt.textContent = t('layerMergeInto');
+        mergeSel.appendChild(placeholderOpt);
+        layers.forEach((other, j) => {
+          if (j === i) return;
+          const opt = document.createElement('option');
+          opt.value = String(j);
+          opt.textContent = (j + 1) + ': ' + other.hex;
+          mergeSel.appendChild(opt);
+        });
+        mergeSel.onchange = () => {
+          const targetIdx = parseInt(mergeSel.value, 10);
+          if (Number.isInteger(targetIdx)){
+            lastLayers = mergeColorLayers(lastLayers, i, targetIdx);
+            renderLayers(lastLayers);
+          }
+        };
+        card.appendChild(mergeSel);
+      }
+
       const btnRow = document.createElement('div');
       btnRow.style.display = 'flex';
       btnRow.style.gap = '6px';
@@ -295,8 +337,10 @@ export function initApp() {
   }
 
   wireExportAll($('dlAllStl'), 'downloadAllStl', 'buildingZip', () => {
+    const selected = activeLayers(lastLayers);
+    if (!selected.length) throw new Error('No active layers selected');
     const widthMM = printWidth(), thicknessMM = printThickness();
-    const files = lastLayers.map((layer, i) => ({
+    const files = selected.map((layer, i) => ({
       name: 'color' + (i+1) + '-' + layer.hex.replace('#','') + '.stl',
       data: (function*(){ yield layerToSTL(layer, widthMM, thicknessMM); })()
     }));
@@ -304,8 +348,10 @@ export function initApp() {
   });
 
   wireExportAll($('dlAll3mf'), 'downloadAll3mf', 'building3mf', () => {
+    const selected = activeLayers(lastLayers);
+    if (!selected.length) throw new Error('No active layers selected');
     downloadBlob(
-      layersTo3MF(lastLayers, printWidth(), printThickness(), { filamentType: $('filamentType').value }),
+      layersTo3MF(selected, printWidth(), printThickness(), { filamentType: $('filamentType').value }),
       'vectorized-layers.3mf'
     );
   });

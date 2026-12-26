@@ -25,6 +25,8 @@ export const en = {
   layerDl: 'Download',
   layerDlSvg: 'SVG',
   layerDlStl: 'STL',
+  layerInclude: 'Include',
+  layerMergeInto: 'Merge into…',
   downloadAllStl: 'Download all as STL (.zip)(EXPERIMENTAL, Success rate may vary)',
   downloadAll3mf: 'Download all as 3MF (colored)(Success rate may vary)',
   buildingZip: 'building zip…',
