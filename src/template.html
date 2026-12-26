@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>png to svg for multicolor printing - by goblinhan yıkan</title>
+<meta name="description" content="Free, offline, client-side PNG to SVG, binary STL, and colored 3MF converter for multicolor 3D printing. No upload, no server, runs entirely in your browser.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#120811">
+<link rel="canonical" href="https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PNGtoSVG-Multicolor-Printing">
+<meta property="og:title" content="PNG to SVG, STL &amp; 3MF for Multicolor 3D Printing">
+<meta property="og:description" content="Convert PNG images into aligned per-color SVG, binary STL, and colored 3MF files for multicolor 3D printing. 100% client-side and offline.">
+<meta property="og:url" content="https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/">
+<meta property="og:image" content="https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="PNG to SVG, STL &amp; 3MF for Multicolor 3D Printing">
+<meta name="twitter:description" content="Convert PNG images into aligned per-color SVG, binary STL, and colored 3MF files for multicolor 3D printing. 100% client-side and offline.">
+<meta name="twitter:image" content="https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/logo.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PNG to SVG for Multicolor Printing",
+  "url": "https://goblinhanyikan.github.io/PNGtoSVG-Multicolor-Printing/",
+  "description": "Free, offline, client-side PNG to SVG, binary STL, and colored 3MF converter for multicolor 3D printing.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "goblinhan yıkan"
+  }
+}
+</script>
+<style>
+/* INLINE_CSS */
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div>
+      <div class="brand" lang="en">png to svg for multicolor printing</div>
+      <div class="brand-credit">by goblinhan yıkan</div>
+      <div class="tagline" data-i18n="tagline">png → svg · runs entirely in your browser</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge" data-i18n="badge">◉ no server · no upload</div>
+    <button class="lang-btn" id="langToggle" data-i18n-title="tt_lang">TR</button>
+    <!-- YOUR LOGO GOES HERE — replace src="logo.png" with your own file,
+         placed next to this index.html. Hidden automatically if missing. -->
+    <img src="logo.png" class="logo-mark" alt="logo" onerror="this.style.display='none';">
+  </div>
+</header>
+
+<main>
+  <!-- CONTROLS -->
+  <div class="panel">
+    <p class="panel-title" data-i18n="panelInput">Input</p>
+    <div class="drop" id="drop" role="button" tabindex="0" data-i18n-title="tt_drop">Drop a PNG here<br>or click to browse</div>
+    <input type="file" id="file" accept="image/*">
+    <div class="msg" id="fileMsg" role="alert" data-i18n="fileError" style="display:none;"></div>
+
+    <div class="field pf-block">
+      <label class="check-row" style="text-transform:none; font-size:12px; color:var(--fg); justify-content:flex-start;">
+        <input type="checkbox" id="printFriendly" data-i18n-title="tt_printFriendly">
+        <span data-i18n="printFriendlyLabel">3D print friendly</span>
+      </label>
+      <div class="pf-hint" data-i18n="printFriendlyHint">Locks to a fixed color count and lets you download each color as its own aligned SVG or STL — import them as separate parts in your slicer for multi-color printing.</div>
+    </div>
+
+    <div class="field" id="stlDimsField" style="display:none;">
+      <label for="stlWidth"><span data-i18n="stlWidthLabel">Print width (mm)</span></label>
+      <input type="number" id="stlWidth" min="1" step="1" value="100" data-i18n-title="tt_stlWidth">
+      <label for="stlThickness" style="margin-top:10px;"><span data-i18n="stlThicknessLabel">Layer thickness (mm)</span></label>
+      <input type="number" id="stlThickness" min="0.05" step="0.05" value="0.4" data-i18n-title="tt_stlThickness">
+      <label for="filamentType" style="margin-top:10px;"><span data-i18n="filamentTypeLabel">Filament type</span></label>
+      <select id="filamentType" data-i18n-title="tt_filamentType">
+        <option value="PLA">PLA</option>
+        <option value="PETG">PETG</option>
+        <option value="ABS">ABS</option>
+        <option value="TPU">TPU</option>
+      </select>
+      <label class="check-row" style="margin-top:12px;">
+        <input type="checkbox" id="addBasePlate" data-i18n-title="tt_basePlate">
+        <span data-i18n="basePlateLabel">Add base plate</span>
+      </label>
+      <div id="basePlateOpts" style="display:none; margin-top:8px;">
+        <label for="baseThickness"><span data-i18n="baseThicknessLabel">Base thickness (mm)</span></label>
+        <input type="number" id="baseThickness" min="0.2" step="0.2" value="1.2">
+        <label for="baseColor" style="margin-top:8px;"><span data-i18n="baseColorLabel">Base color</span></label>
+        <input type="color" id="baseColor" value="#111111">
+        <label class="check-row">
+          <input type="checkbox" id="keychainHole">
+          <span data-i18n="keychainHoleLabel">Keychain hole</span>
+        </label>
+      </div>
+      <div class="pf-hint" data-i18n="stlHint">All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.</div>
+    </div>
+
+    <div class="field" id="printFriendlyColorsField" style="display:none;">
+      <label for="printFriendlyColors"><span data-i18n="printFriendlyColorsLabel">Color count</span> <span class="val" id="printFriendlyColorsVal">4</span></label>
+      <input type="range" id="printFriendlyColors" min="2" max="8" step="1" value="4" data-i18n-title="tt_printFriendlyColors">
+    </div>
+
+    <div class="field" id="modeField">
+      <label for="mode" data-i18n="modeLabel">Mode</label>
+      <select id="mode" data-i18n-title="tt_mode">
+        <option value="color" data-i18n="modeColor">Full color</option>
+        <option value="mono" data-i18n="modeMono">Monochrome</option>
+      </select>
+    </div>
+
+    <div class="field" id="colorField">
+      <label for="colors"><span data-i18n="paletteLabel">Palette size</span> <span class="val" id="colorsVal">8</span></label>
+      <input type="range" id="colors" min="2" max="32" value="8" data-i18n-title="tt_colors">
+    </div>
+
+    <div class="field" id="monoField" style="display:none;">
+      <label for="thresh"><span data-i18n="thresholdLabel">Threshold</span> <span class="val" id="threshVal">128</span></label>
+      <input type="range" id="thresh" min="0" max="255" value="128" data-i18n-title="tt_thresh">
+      <label class="check-row">
+        <input type="checkbox" id="invert" data-i18n-title="tt_invert">
+        <span data-i18n="invertLabel">Invert</span>
+      </label>
+      <label for="ink" style="margin-top:10px;" data-i18n="inkLabel">Ink color</label>
+      <input type="color" id="ink" value="#111111" data-i18n-title="tt_ink">
+    </div>
+
+    <div class="field">
+      <label for="size"><span data-i18n="sizeLabel">Max working size (px)</span> <span class="val" id="sizeVal">300</span></label>
+      <input type="range" id="size" min="60" max="2000" step="20" value="300" data-i18n-title="tt_size">
+    </div>
+
+    <div class="field">
+      <label for="alpha"><span data-i18n="alphaLabel">Alpha cutoff</span> <span class="val" id="alphaVal">128</span></label>
+      <input type="range" id="alpha" min="0" max="255" value="128" data-i18n-title="tt_alpha">
+    </div>
+
+    <div class="field">
+      <label for="smooth"><span data-i18n="smoothLabel">Corner smoothing</span> <span class="val" id="smoothVal">0</span></label>
+      <input type="range" id="smooth" min="0" max="6" step="0.2" value="0" data-i18n-title="tt_smooth">
+    </div>
+
+    <div class="field">
+      <label for="depixel"><span data-i18n="depixelLabel">De-pixelate</span> <span class="val" id="depixelVal">0</span></label>
+      <input type="range" id="depixel" min="0" max="10" step="1" value="0" data-i18n-title="tt_depixel">
+    </div>
+
+    <button class="run-btn" id="run" data-i18n="runBtn" data-i18n-title="tt_run" disabled>Vectorize</button>
+    <button class="dl-btn" id="dl" data-i18n="dlBtn" data-i18n-title="tt_dl" style="display:none;">Download .svg</button>
+  </div>
+
+  <!-- SOURCE -->
+  <div class="panel">
+    <p class="panel-title" data-i18n="panelSource">Source raster</p>
+    <div class="stage" id="srcStage"><div class="placeholder" data-i18n="placeholderNoImage">— no image loaded —</div></div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="panel">
+    <p class="panel-title"><span data-i18n="panelOutput">Vector output</span> <span class="panel-actions"><button type="button" class="preview-toggle" id="previewModeBtn" style="display:none;">3D</button><span id="status" aria-live="polite"></span></span></p>
+    <div class="stage" id="outStage"><div class="placeholder" data-i18n="placeholderAwaiting">— awaiting trace —</div></div>
+    <div class="readout" id="readout" style="display:none;">
+      <div><span class="k" data-i18n="statColors">colors</span><span class="v" id="rColors">–</span></div>
+      <div><span class="k" data-i18n="statPaths">paths</span><span class="v" id="rPaths">–</span></div>
+      <div><span class="k" data-i18n="statNodes">nodes</span><span class="v" id="rNodes">–</span></div>
+      <div><span class="k" data-i18n="statSize">canvas</span><span class="v" id="rSize">–</span></div>
+    </div>
+    <div class="stale-hint" id="staleHint" style="display:none;" data-i18n="staleHint">Settings changed — click Vectorize to update.</div>
+    <button type="button" class="code-toggle" id="codeToggle" data-i18n="toggleShow" style="display:none;">show svg source</button>
+    <textarea id="codeBox" style="display:none;" readonly></textarea>
+  </div>
+
+  <!-- PRINT-FRIENDLY PER-COLOR LAYERS -->
+  <div class="panel layers-panel" id="layersPanel" style="display:none;">
+    <p class="panel-title" data-i18n="layersTitle">Print layers · download each color separately</p>
+    <div class="layers-grid" id="layersGrid"></div>
+    <button class="dl-btn" id="dlAll3mf" data-i18n="downloadAll3mf" data-i18n-title="tt_dlAll3mf" style="max-width:320px; margin:16px auto 0; display:block;">Download all as 3MF (colored)</button>
+    <button class="dl-btn" id="dlAllStl" data-i18n="downloadAllStl" data-i18n-title="tt_dlAllStl" style="max-width:320px; margin:10px auto 0; display:block;">Download all as STL (.zip)</button>
+    <div class="msg" id="exportMsg" role="alert" data-i18n="exportFailed" style="display:none;"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="credit">png to svg for multicolor printing — by goblinhan yıkan</div>
+  <div data-i18n="footer">MIT licensed · open source · client-side vectorization via color quantization + boundary tracing</div>
+  <div class="disclaimer" data-i18n="disclaimer">This tool is provided "as is", without warranty of any kind. The developer assumes no responsibility or liability for any errors, inaccuracies, print failures, material waste, damage to equipment, or any other loss arising from the use of this software or the files it generates — this includes SVG and STL output used for 3D printing, cutting, or engraving. Always inspect generated geometry before fabricating with it. Licensed under the MIT License; source code may be freely used, modified, and redistributed.</div>
+</footer>
+
+<script>
+/* INLINE_APP */
+</script>
+</body>
+</html>
