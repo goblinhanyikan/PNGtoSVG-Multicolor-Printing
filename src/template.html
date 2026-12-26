@@ -87,6 +87,20 @@
         <option value="ABS">ABS</option>
         <option value="TPU">TPU</option>
       </select>
+      <label class="check-row" style="margin-top:12px;">
+        <input type="checkbox" id="addBasePlate" data-i18n-title="tt_basePlate">
+        <span data-i18n="basePlateLabel">Add base plate</span>
+      </label>
+      <div id="basePlateOpts" style="display:none; margin-top:8px;">
+        <label for="baseThickness"><span data-i18n="baseThicknessLabel">Base thickness (mm)</span></label>
+        <input type="number" id="baseThickness" min="0.2" step="0.2" value="1.2">
+        <label for="baseColor" style="margin-top:8px;"><span data-i18n="baseColorLabel">Base color</span></label>
+        <input type="color" id="baseColor" value="#111111">
+        <label class="check-row">
+          <input type="checkbox" id="keychainHole">
+          <span data-i18n="keychainHoleLabel">Keychain hole</span>
+        </label>
+      </div>
       <div class="pf-hint" data-i18n="stlHint">All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.</div>
     </div>
 

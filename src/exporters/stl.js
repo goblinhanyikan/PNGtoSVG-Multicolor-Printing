@@ -5,8 +5,8 @@ import { buildSolidMesh } from '../geometry/mesh.js';
 // the original image exactly, keeping every layer in registration.
 // Binary STL: a fifth of the size of the text form, and detailed layers
 // don't run into the browser's maximum string length.
-function layerToSTL(layer, printWidthMM, thicknessMM){
-  const { verts, tris } = buildSolidMesh(layer, printWidthMM, thicknessMM);
+function layerToSTL(layer, printWidthMM, thicknessMM, zOffsetMM = 0){
+  const { verts, tris } = buildSolidMesh(layer, printWidthMM, thicknessMM, zOffsetMM);
   const count = tris.length/3;
   const bytes = new Uint8Array(84 + 50*count);
   const view = new DataView(bytes.buffer);

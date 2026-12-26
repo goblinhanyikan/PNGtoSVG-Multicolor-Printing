@@ -1,6 +1,7 @@
 import { createI18n } from '../i18n/index.js';
 import { vectorize } from '../core/vectorize.js';
 import { activeLayers, mergeColorLayers } from '../core/layers.js';
+import { buildBasePlateLayer } from '../geometry/base-plate.js';
 import { layerToSTL } from '../exporters/stl.js';
 import { layersTo3MF } from '../exporters/threemf.js';
 import { makeZip } from '../exporters/zip.js';
@@ -44,12 +45,14 @@ export function initApp() {
     colorField.style.display = (pf || isMono) ? 'none' : 'block';
     monoField.style.display = (!pf && isMono) ? 'block' : 'none';
     if (!pf) layersPanel.style.display = 'none';
+    $('basePlateOpts').style.display = $('addBasePlate').checked ? 'block' : 'none';
     if (lastSVG) $('staleHint').style.display = 'block';
   }
   [colorsSlider, sizeSlider, alphaSlider, threshSlider, smoothSlider, depixelSlider, printFriendlyColorsSlider]
     .forEach(el => { el.oninput = syncControls; });
   modeSelect.onchange = syncControls;
   printFriendly.onchange = syncControls;
+  $('addBasePlate').onchange = syncControls;
   syncControls();
   window.addEventListener('pageshow', syncControls);
 
@@ -64,6 +67,11 @@ export function initApp() {
   }
   const printWidth = () => readMM('stlWidth', 100);
   const printThickness = () => readMM('stlThickness', 0.4);
+  const getBaseOpts = () => $('addBasePlate').checked ? {
+    baseThicknessMM: readMM('baseThickness', 1.2),
+    baseColor: $('baseColor').value || '#111111',
+    keychainHole: $('keychainHole').checked
+  } : { baseThicknessMM: 0, baseColor: '#111111', keychainHole: false };
   $('stlWidth').onchange = printWidth;
   $('stlThickness').onchange = printThickness;
 
@@ -339,19 +347,35 @@ export function initApp() {
   wireExportAll($('dlAllStl'), 'downloadAllStl', 'buildingZip', () => {
     const selected = activeLayers(lastLayers);
     if (!selected.length) throw new Error('No active layers selected');
-    const widthMM = printWidth(), thicknessMM = printThickness();
-    const files = selected.map((layer, i) => ({
-      name: 'color' + (i+1) + '-' + layer.hex.replace('#','') + '.stl',
-      data: (function*(){ yield layerToSTL(layer, widthMM, thicknessMM); })()
-    }));
+    const widthMM = printWidth(), thicknessMM = printThickness(), base = getBaseOpts();
+    const files = [];
+    if (base.baseThicknessMM > 0){
+      const baseLayer = buildBasePlateLayer(selected[0].w, selected[0].h, {
+        hex: base.baseColor, keychainHole: base.keychainHole
+      });
+      files.push({
+        name: '00-base-plate-' + base.baseColor.replace('#','') + '.stl',
+        data: (function*(){ yield layerToSTL(baseLayer, widthMM, base.baseThicknessMM, 0); })()
+      });
+    }
+    selected.forEach((layer, i) => {
+      files.push({
+        name: 'color' + (i+1) + '-' + layer.hex.replace('#','') + '.stl',
+        data: (function*(){ yield layerToSTL(layer, widthMM, thicknessMM, base.baseThicknessMM); })()
+      });
+    });
     downloadBlob(makeZip(files), 'vectorized-layers-stl.zip');
   });
 
   wireExportAll($('dlAll3mf'), 'downloadAll3mf', 'building3mf', () => {
     const selected = activeLayers(lastLayers);
     if (!selected.length) throw new Error('No active layers selected');
+    const base = getBaseOpts();
     downloadBlob(
-      layersTo3MF(selected, printWidth(), printThickness(), { filamentType: $('filamentType').value }),
+      layersTo3MF(selected, printWidth(), printThickness(), {
+        filamentType: $('filamentType').value,
+        ...base
+      }),
       'vectorized-layers.3mf'
     );
   });

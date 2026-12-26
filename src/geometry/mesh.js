@@ -7,7 +7,7 @@ import { tessellateLoop } from './polygon.js';
 // { verts: [x,y,z, ...], tris: [a,b,c, ...] } in which neighbouring
 // triangles share vertices — 3MF readers rely on that to see one solid
 // instead of loose triangles.
-function buildSolidMesh(layer, printWidthMM, thicknessMM){
+function buildSolidMesh(layer, printWidthMM, thicknessMM, zOffsetMM = 0){
   const CURVE_SEGMENTS = 8;
   const scale = printWidthMM / layer.w;
   const verts = [], tris = [];
@@ -34,9 +34,10 @@ function buildSolidMesh(layer, printWidthMM, thicknessMM){
 
     // point i becomes vertex base+2i (bottom) and base+2i+1 (top)
     const base = verts.length/3;
+    const z0 = zOffsetMM, z1 = zOffsetMM + thicknessMM;
     for (let i = 0; i < coords.length; i += 2){
       const x = coords[i]*scale, y = coords[i+1]*scale;
-      verts.push(x, y, 0, x, y, thicknessMM);
+      verts.push(x, y, z0, x, y, z1);
     }
 
     const ringEdges = [];

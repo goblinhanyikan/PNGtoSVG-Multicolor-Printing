@@ -1,4 +1,5 @@
 import { buildSolidMesh } from '../geometry/mesh.js';
+import { buildBasePlateLayer } from '../geometry/base-plate.js';
 import { makeZip } from './zip.js';
 
 // Materials & Properties extension (m:colorgroup / pid+pindex) so
@@ -143,22 +144,26 @@ function makeUUID(){
 // identity transform, for the same "don't rely on defaults" reasons
 // as before.
 function layersTo3MF(layers, printWidthMM, thicknessMM, opts = {}){
+  const baseThick = opts.baseThicknessMM > 0 ? opts.baseThicknessMM : 0;
+  const exportLayers = baseThick > 0 && layers.length > 0
+    ? [buildBasePlateLayer(layers[0].w, layers[0].h, { hex: opts.baseColor || '#111111', keychainHole: !!opts.keychainHole }), ...layers]
+    : layers;
   const materialsId = 1;
-  const baseTags = layers.map((l, i) => {
+  const baseTags = exportLayers.map((l, i) => {
     const label = escapeXml(l.name || ('Color ' + (i+1) + ' ' + l.hex.toUpperCase()));
     return '<base name="' + label + '" displaycolor="' + l.hex.toUpperCase() + 'FF"/>';
   }).join('');
 
   const componentTags = [];
   const partObjIds = [];
-  layers.forEach((layer, i) => {
+  exportLayers.forEach((layer, i) => {
     const objId = materialsId + 1 + i;
     partObjIds.push(objId);
     // identity transform on the component reference (row-major 4x3)
     componentTags.push('<component objectid="' + objId + '" p:UUID="' + makeUUID() + '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>');
   });
 
-  const parentObjId = materialsId + 1 + layers.length;
+  const parentObjId = materialsId + 1 + exportLayers.length;
   const parentObjectTag =
     '<object id="' + parentObjId + '" type="model" p:UUID="' + makeUUID() + '">' +
     '<components>' + componentTags.join('') + '</components>' +
@@ -172,9 +177,12 @@ function layersTo3MF(layers, printWidthMM, thicknessMM, opts = {}){
       'requiredextensions="p">' +
       '<resources>' +
       '<basematerials id="' + materialsId + '">' + baseTags + '</basematerials>';
-    for (let i = 0; i < layers.length; i++){
+    for (let i = 0; i < exportLayers.length; i++){
+      const layer = exportLayers[i];
+      const layerThickness = layer.isBasePlate ? baseThick : thicknessMM;
+      const layerZOffset = layer.isBasePlate ? 0 : baseThick;
       yield '<object id="' + partObjIds[i] + '" type="model" pid="' + materialsId + '" pindex="' + i + '" p:UUID="' + makeUUID() + '">';
-      yield* mesh3MFChunks(buildSolidMesh(layers[i], printWidthMM, thicknessMM));
+      yield* mesh3MFChunks(buildSolidMesh(layer, printWidthMM, layerThickness, layerZOffset));
       yield '</object>';
     }
     yield parentObjectTag +
@@ -199,8 +207,8 @@ function layersTo3MF(layers, printWidthMM, thicknessMM, opts = {}){
     '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>' +
     '</Relationships>';
 
-  const projectSettingsConfig = buildProjectSettingsConfig(layers, opts);
-  const modelSettingsConfig = buildModelSettingsConfig(parentObjId, partObjIds, layers);
+  const projectSettingsConfig = buildProjectSettingsConfig(exportLayers, opts);
+  const modelSettingsConfig = buildModelSettingsConfig(parentObjId, partObjIds, exportLayers);
 
   const files = [
     { name: '[Content_Types].xml', data: contentTypesXML },

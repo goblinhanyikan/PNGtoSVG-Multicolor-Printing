@@ -546,6 +546,20 @@
         <option value="ABS">ABS</option>
         <option value="TPU">TPU</option>
       </select>
+      <label class="check-row" style="margin-top:12px;">
+        <input type="checkbox" id="addBasePlate" data-i18n-title="tt_basePlate">
+        <span data-i18n="basePlateLabel">Add base plate</span>
+      </label>
+      <div id="basePlateOpts" style="display:none; margin-top:8px;">
+        <label for="baseThickness"><span data-i18n="baseThicknessLabel">Base thickness (mm)</span></label>
+        <input type="number" id="baseThickness" min="0.2" step="0.2" value="1.2">
+        <label for="baseColor" style="margin-top:8px;"><span data-i18n="baseColorLabel">Base color</span></label>
+        <input type="color" id="baseColor" value="#111111">
+        <label class="check-row">
+          <input type="checkbox" id="keychainHole">
+          <span data-i18n="keychainHoleLabel">Keychain hole</span>
+        </label>
+      </div>
       <div class="pf-hint" data-i18n="stlHint">All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.</div>
     </div>
 
@@ -1083,6 +1097,10 @@
     stlWidthLabel: "Print width (mm)",
     stlThicknessLabel: "Layer thickness (mm)",
     filamentTypeLabel: "Filament type",
+    basePlateLabel: "Add base plate",
+    baseThicknessLabel: "Base thickness (mm)",
+    baseColorLabel: "Base color",
+    keychainHoleLabel: "Keychain hole",
     stlHint: "All color layers share this width and thickness, so their STLs stay in registration when loaded together in your slicer.",
     printFriendlyColorsLabel: "Color count",
     layersTitle: "Print layers \xB7 download each color separately(Highest success rate)",
@@ -1120,6 +1138,7 @@
     tt_stlWidth: "Real-world width in millimeters for the exported STL. All color layers use this same width so their meshes stay aligned.",
     tt_stlThickness: "Extrusion height in millimeters for every color layer\u2019s STL solid. All layers share this thickness so they sit flush together.",
     tt_filamentType: "Filament material recorded in 3MF slicer metadata (PLA, PETG, ABS, or TPU).",
+    tt_basePlate: "Adds a solid backing slab under all color layers so disconnected islands stay together.",
     tt_printFriendlyColors: "Number of distinct colors to extract from the image when print-friendly mode is on.",
     tt_mode: "Full color traces multiple colors via palette extraction; Monochrome traces a single ink color using a brightness threshold.",
     tt_colors: "Number of colors the palette extraction (k-means) will try to find in the image.",
@@ -1161,6 +1180,10 @@
     stlWidthLabel: "Bask\u0131 geni\u015Fli\u011Fi (mm)",
     stlThicknessLabel: "Katman kal\u0131nl\u0131\u011F\u0131 (mm)",
     filamentTypeLabel: "Filament tipi",
+    basePlateLabel: "Taban plakas\u0131 ekle",
+    baseThicknessLabel: "Taban kal\u0131nl\u0131\u011F\u0131 (mm)",
+    baseColorLabel: "Taban rengi",
+    keychainHoleLabel: "Anahtarl\u0131k deli\u011Fi",
     stlHint: "T\xFCm renk katmanlar\u0131 bu geni\u015Flik ve kal\u0131nl\u0131\u011F\u0131 payla\u015F\u0131r, b\xF6ylece STL dosyalar\u0131 dilimleyicinizde birlikte y\xFCklendi\u011Finde hizal\u0131 kal\u0131r.",
     printFriendlyColorsLabel: "Renk say\u0131s\u0131",
     layersTitle: "Bask\u0131 katmanlar\u0131 \xB7 her rengi ayr\u0131 ayr\u0131 indirin(Ba\u015Far\u0131 oran\u0131 en y\xFCksek)",
@@ -1198,6 +1221,7 @@
     tt_stlWidth: "D\u0131\u015Fa aktar\u0131lan STL i\xE7in ger\xE7ek d\xFCnya geni\u015Fli\u011Fi (milimetre). T\xFCm renk katmanlar\u0131 ayn\u0131 geni\u015Fli\u011Fi kullan\u0131r, b\xF6ylece kal\u0131plar\u0131 hizal\u0131 kal\u0131r.",
     tt_stlThickness: "Her renk katman\u0131n\u0131n STL kat\u0131s\u0131 i\xE7in ekstr\xFCzyon y\xFCksekli\u011Fi (milimetre). T\xFCm katmanlar ayn\u0131 kal\u0131nl\u0131\u011F\u0131 payla\u015F\u0131r, b\xF6ylece birbirine tam oturur.",
     tt_filamentType: "3MF dilimleyici \xFCstverisine yaz\u0131lacak filament malzemesi (PLA, PETG, ABS veya TPU).",
+    tt_basePlate: "Ayr\u0131k adalar\u0131n tek par\xE7a kalmas\u0131 i\xE7in t\xFCm renk katmanlar\u0131n\u0131n alt\u0131na d\xFCz bir taban ekler.",
     tt_printFriendlyColors: "3D bask\u0131ya uygun mod a\xE7\u0131kken g\xF6r\xFCnt\xFCden \xE7\u0131kar\u0131lacak farkl\u0131 renk say\u0131s\u0131.",
     tt_mode: "Tam renkli, palet \xE7\u0131karma yoluyla birden \xE7ok rengi izler; Tek renk, parlakl\u0131k e\u015Fi\u011Fi kullanarak tek bir m\xFCrekkep rengini izler.",
     tt_colors: "Palet \xE7\u0131karman\u0131n (k-means) g\xF6r\xFCnt\xFCde bulmaya \xE7al\u0131\u015Faca\u011F\u0131 renk say\u0131s\u0131.",
@@ -2698,9 +2722,57 @@
     return layers.map((l, i) => i === toIdx ? merged : l).filter((_, i) => i !== fromIdx);
   }
 
+  // src/geometry/base-plate.js
+  function buildBasePlateLayer(w, h, opts = {}) {
+    const {
+      hex = "#111111",
+      keychainHole = false,
+      holeRadiusRatio = 0.055,
+      holeSegments = 16
+    } = opts;
+    const outerLoop = {
+      pts: [[0, 0], [w, 0], [w, h], [0, h]],
+      edgeTypes: ["outer", "outer", "outer", "outer"],
+      tight: [false, false, false, false],
+      region: 0,
+      isHole: false
+    };
+    const loops = [outerLoop];
+    if (keychainHole) {
+      const minDim = Math.min(w, h);
+      const r = Math.max(0.5, Math.min(minDim * 0.2, minDim * holeRadiusRatio));
+      const cx = w / 2;
+      const cy = Math.min(h / 2, Math.max(r * 1.8, h * 0.12));
+      const holePts = [];
+      for (let i = 0; i < holeSegments; i++) {
+        const a = -2 * Math.PI * (i / holeSegments);
+        holePts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+      loops.push({
+        pts: holePts,
+        edgeTypes: holePts.map(() => "outer"),
+        tight: holePts.map(() => false),
+        region: 0,
+        isHole: true
+      });
+    }
+    const d = loops.map((l) => buildLoopPath(l, 0)).join(" ");
+    const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path fill-rule="evenodd" fill="${hex}" d="${d}"/></svg>`;
+    return {
+      hex,
+      name: "Base Plate",
+      loops,
+      smooth: 0,
+      w,
+      h,
+      svgString,
+      isBasePlate: true
+    };
+  }
+
   // src/geometry/mesh.js
   var import_earcut = __toESM(require_earcut(), 1);
-  function buildSolidMesh(layer, printWidthMM, thicknessMM) {
+  function buildSolidMesh(layer, printWidthMM, thicknessMM, zOffsetMM = 0) {
     const CURVE_SEGMENTS = 8;
     const scale = printWidthMM / layer.w;
     const verts = [], tris = [];
@@ -2719,9 +2791,10 @@
         for (const p of ring) coords.push(p[0], p[1]);
       }
       const base = verts.length / 3;
+      const z0 = zOffsetMM, z1 = zOffsetMM + thicknessMM;
       for (let i = 0; i < coords.length; i += 2) {
         const x = coords[i] * scale, y = coords[i + 1] * scale;
-        verts.push(x, y, 0, x, y, thicknessMM);
+        verts.push(x, y, z0, x, y, z1);
       }
       const ringEdges = [];
       rings.forEach((ring, r) => {
@@ -2828,8 +2901,8 @@
   }
 
   // src/exporters/stl.js
-  function layerToSTL(layer, printWidthMM, thicknessMM) {
-    const { verts, tris } = buildSolidMesh(layer, printWidthMM, thicknessMM);
+  function layerToSTL(layer, printWidthMM, thicknessMM, zOffsetMM = 0) {
+    const { verts, tris } = buildSolidMesh(layer, printWidthMM, thicknessMM, zOffsetMM);
     const count = tris.length / 3;
     const bytes = new Uint8Array(84 + 50 * count);
     const view = new DataView(bytes.buffer);
@@ -3000,33 +3073,38 @@
     });
   }
   function layersTo3MF(layers, printWidthMM, thicknessMM, opts = {}) {
+    const baseThick = opts.baseThicknessMM > 0 ? opts.baseThicknessMM : 0;
+    const exportLayers = baseThick > 0 && layers.length > 0 ? [buildBasePlateLayer(layers[0].w, layers[0].h, { hex: opts.baseColor || "#111111", keychainHole: !!opts.keychainHole }), ...layers] : layers;
     const materialsId = 1;
-    const baseTags = layers.map((l, i) => {
+    const baseTags = exportLayers.map((l, i) => {
       const label = escapeXml(l.name || "Color " + (i + 1) + " " + l.hex.toUpperCase());
       return '<base name="' + label + '" displaycolor="' + l.hex.toUpperCase() + 'FF"/>';
     }).join("");
     const componentTags = [];
     const partObjIds = [];
-    layers.forEach((layer, i) => {
+    exportLayers.forEach((layer, i) => {
       const objId = materialsId + 1 + i;
       partObjIds.push(objId);
       componentTags.push('<component objectid="' + objId + '" p:UUID="' + makeUUID() + '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>');
     });
-    const parentObjId = materialsId + 1 + layers.length;
+    const parentObjId = materialsId + 1 + exportLayers.length;
     const parentObjectTag = '<object id="' + parentObjId + '" type="model" p:UUID="' + makeUUID() + '"><components>' + componentTags.join("") + "</components></object>";
     function* modelXML() {
       yield '<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"><resources><basematerials id="' + materialsId + '">' + baseTags + "</basematerials>";
-      for (let i = 0; i < layers.length; i++) {
+      for (let i = 0; i < exportLayers.length; i++) {
+        const layer = exportLayers[i];
+        const layerThickness = layer.isBasePlate ? baseThick : thicknessMM;
+        const layerZOffset = layer.isBasePlate ? 0 : baseThick;
         yield '<object id="' + partObjIds[i] + '" type="model" pid="' + materialsId + '" pindex="' + i + '" p:UUID="' + makeUUID() + '">';
-        yield* mesh3MFChunks(buildSolidMesh(layers[i], printWidthMM, thicknessMM));
+        yield* mesh3MFChunks(buildSolidMesh(layer, printWidthMM, layerThickness, layerZOffset));
         yield "</object>";
       }
       yield parentObjectTag + '</resources><build p:UUID="' + makeUUID() + '"><item objectid="' + parentObjId + '" p:UUID="' + makeUUID() + '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></build></model>';
     }
     const contentTypesXML = '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/octet-stream"/></Types>';
     const relsXML = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
-    const projectSettingsConfig = buildProjectSettingsConfig(layers, opts);
-    const modelSettingsConfig = buildModelSettingsConfig(parentObjId, partObjIds, layers);
+    const projectSettingsConfig = buildProjectSettingsConfig(exportLayers, opts);
+    const modelSettingsConfig = buildModelSettingsConfig(parentObjId, partObjIds, exportLayers);
     const files = [
       { name: "[Content_Types].xml", data: contentTypesXML },
       { name: "_rels/.rels", data: relsXML },
@@ -3070,6 +3148,7 @@
       colorField.style.display = pf || isMono ? "none" : "block";
       monoField.style.display = !pf && isMono ? "block" : "none";
       if (!pf) layersPanel.style.display = "none";
+      $("basePlateOpts").style.display = $("addBasePlate").checked ? "block" : "none";
       if (lastSVG) $("staleHint").style.display = "block";
     }
     [colorsSlider, sizeSlider, alphaSlider, threshSlider, smoothSlider, depixelSlider, printFriendlyColorsSlider].forEach((el) => {
@@ -3077,6 +3156,7 @@
     });
     modeSelect.onchange = syncControls;
     printFriendly.onchange = syncControls;
+    $("addBasePlate").onchange = syncControls;
     syncControls();
     window.addEventListener("pageshow", syncControls);
     function readMM(id, fallback) {
@@ -3088,6 +3168,11 @@
     }
     const printWidth = () => readMM("stlWidth", 100);
     const printThickness = () => readMM("stlThickness", 0.4);
+    const getBaseOpts = () => $("addBasePlate").checked ? {
+      baseThicknessMM: readMM("baseThickness", 1.2),
+      baseColor: $("baseColor").value || "#111111",
+      keychainHole: $("keychainHole").checked
+    } : { baseThicknessMM: 0, baseColor: "#111111", keychainHole: false };
     $("stlWidth").onchange = printWidth;
     $("stlThickness").onchange = printThickness;
     function printFriendlyColorCount() {
@@ -3342,20 +3427,39 @@
     wireExportAll($("dlAllStl"), "downloadAllStl", "buildingZip", () => {
       const selected = activeLayers(lastLayers);
       if (!selected.length) throw new Error("No active layers selected");
-      const widthMM = printWidth(), thicknessMM = printThickness();
-      const files = selected.map((layer, i) => ({
-        name: "color" + (i + 1) + "-" + layer.hex.replace("#", "") + ".stl",
-        data: (function* () {
-          yield layerToSTL(layer, widthMM, thicknessMM);
-        })()
-      }));
+      const widthMM = printWidth(), thicknessMM = printThickness(), base = getBaseOpts();
+      const files = [];
+      if (base.baseThicknessMM > 0) {
+        const baseLayer = buildBasePlateLayer(selected[0].w, selected[0].h, {
+          hex: base.baseColor,
+          keychainHole: base.keychainHole
+        });
+        files.push({
+          name: "00-base-plate-" + base.baseColor.replace("#", "") + ".stl",
+          data: (function* () {
+            yield layerToSTL(baseLayer, widthMM, base.baseThicknessMM, 0);
+          })()
+        });
+      }
+      selected.forEach((layer, i) => {
+        files.push({
+          name: "color" + (i + 1) + "-" + layer.hex.replace("#", "") + ".stl",
+          data: (function* () {
+            yield layerToSTL(layer, widthMM, thicknessMM, base.baseThicknessMM);
+          })()
+        });
+      });
       downloadBlob(makeZip(files), "vectorized-layers-stl.zip");
     });
     wireExportAll($("dlAll3mf"), "downloadAll3mf", "building3mf", () => {
       const selected = activeLayers(lastLayers);
       if (!selected.length) throw new Error("No active layers selected");
+      const base = getBaseOpts();
       downloadBlob(
-        layersTo3MF(selected, printWidth(), printThickness(), { filamentType: $("filamentType").value }),
+        layersTo3MF(selected, printWidth(), printThickness(), {
+          filamentType: $("filamentType").value,
+          ...base
+        }),
         "vectorized-layers.3mf"
       );
     });

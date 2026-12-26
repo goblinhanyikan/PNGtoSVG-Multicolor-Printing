@@ -13,6 +13,7 @@ import {
 } from './validators.mjs';
 import { vectorize } from '../src/core/vectorize.js';
 import { activeLayers, mergeColorLayers } from '../src/core/layers.js';
+import { buildBasePlateLayer } from '../src/geometry/base-plate.js';
 import { readPixelBlocks } from '../src/geometry/clean-labels.js';
 import { buildSolidMesh } from '../src/geometry/mesh.js';
 import { layerToSTL } from '../src/exporters/stl.js';
@@ -335,6 +336,31 @@ describe('3MF Package & Bundled STL ZIP Regressions', () => {
     const stats1 = validateSolidMesh(app.buildSolidMesh(merged[1], WIDTH_MM, THICKNESS_MM), { expectedThicknessMM: THICKNESS_MM });
     expectClose(stats0.volume + stats1.volume, fixture.expected.totalAreaPx * scale * scale * THICKNESS_MM, 1e-4);
     validateBinarySTL(app.layerToSTL(merged[0], WIDTH_MM, THICKNESS_MM), { expectedThicknessMM: THICKNESS_MM });
+  });
+
+  it('builds watertight base plate with optional keychain hole and stacks 3MF layers flush at z=0', async () => {
+    const base = buildBasePlateLayer(20, 20, { hex: '#111111', keychainHole: true });
+    const baseMesh = app.buildSolidMesh(base, 100, 1.2, 0);
+    const baseStats = validateSolidMesh(baseMesh, { expectedThicknessMM: 1.2 });
+    assert.ok(baseStats.volume < 100 * 100 * 1.2, 'keychain hole must reduce base volume');
+
+    const fixture = FIXTURES.twoAdjacentColors;
+    const res = app.vectorize(fixture.image, defaultOpts({ smooth: 0 }));
+    const bytes = await blobToBytes(app.layersTo3MF(res.layers, 100, 0.4, {
+      baseThicknessMM: 1.2,
+      baseColor: '#111111',
+      keychainHole: true
+    }));
+    const core = validate3MFCore(bytes, {
+      expectedColors: ['#111111', ...fixture.expected.colors]
+    });
+    validate3MFSlicerMetadata(core);
+    assert.equal(core.partObjects.size, 3);
+    const parts = [...core.partObjects.values()];
+    assert.ok(Math.abs(parts[0].meshStats.bbox.minZ - 0) < 1e-3);
+    assert.ok(Math.abs(parts[0].meshStats.bbox.maxZ - 1.2) < 1e-3);
+    assert.ok(Math.abs(parts[1].meshStats.bbox.minZ - 1.2) < 1e-3);
+    assert.ok(Math.abs(parts[1].meshStats.bbox.maxZ - 1.6) < 1e-3);
   });
 });
 
