@@ -33,7 +33,7 @@ function createMockElement(id = '') {
  * Exact 1:1 copy when dimensions match; nearest-neighbor when downscaling
  * (differs from browser bilinear/bicubic resampling — see test/README.md).
  */
-function createCanvasShim() {
+export function createCanvasShim() {
   const canvas = { width: 0, height: 0, _data: new Uint8ClampedArray(0) };
   canvas.getContext = kind => {
     if (kind !== '2d') throw new Error(`Unsupported canvas context: ${kind}`);

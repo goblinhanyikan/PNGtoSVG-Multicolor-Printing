@@ -1,6 +1,6 @@
-import { describe, it } from 'node:test';
+import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadApp, defaultOpts, blobToBytes } from './harness.mjs';
+import { defaultOpts, blobToBytes, createCanvasShim } from './harness.mjs';
 import { FIXTURES, NON_EMPTY_FIXTURES } from './fixtures.mjs';
 import {
   validateSolidMesh,
@@ -11,8 +11,23 @@ import {
   validate3MFSlicerMetadata,
   validateZipAndXmlWithPython
 } from './validators.mjs';
+import { vectorize } from '../src/core/vectorize.js';
+import { readPixelBlocks } from '../src/geometry/clean-labels.js';
+import { buildSolidMesh } from '../src/geometry/mesh.js';
+import { layerToSTL } from '../src/exporters/stl.js';
+import { layersTo3MF } from '../src/exporters/threemf.js';
+import { makeZip } from '../src/exporters/zip.js';
 
-const app = loadApp();
+const app = { vectorize, readPixelBlocks, buildSolidMesh, layerToSTL, layersTo3MF, makeZip };
+
+let prevDocument;
+before(() => {
+  prevDocument = globalThis.document;
+  globalThis.document = { createElement: () => createCanvasShim() };
+});
+after(() => {
+  globalThis.document = prevDocument;
+});
 
 function expectClose(actual, expected, relTol = 1e-4, msg = '') {
   const absTol = Math.max(1e-5, Math.abs(expected) * relTol);

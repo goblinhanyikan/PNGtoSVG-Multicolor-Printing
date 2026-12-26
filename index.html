@@ -611,6 +611,7 @@
   // src/vendor/earcut.cjs
   var require_earcut = __commonJS({
     "src/vendor/earcut.cjs"(exports, module) {
+      /*! earcut v3.2.3 (ISC License, Copyright (c) 2026 Mapbox) */
       !(function(t, n) {
         "object" == typeof exports && "undefined" != typeof module ? n(exports) : "function" == typeof define && define.amd ? define(["exports"], n) : n((t = "undefined" != typeof globalThis ? globalThis : t || self).earcut = {});
       })(exports, function(t) {
@@ -2890,7 +2891,7 @@
     yield "</triangles></mesh>";
   }
   function makeUUID() {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") return globalThis.crypto.randomUUID();
     let d = Date.now();
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
       const r = (d + Math.random() * 16) % 16 | 0;

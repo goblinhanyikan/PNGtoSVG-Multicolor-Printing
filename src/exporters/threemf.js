@@ -95,7 +95,7 @@ function* mesh3MFChunks({ verts, tris }){
 // back to a Math.random()-based generator if crypto.randomUUID isn't
 // available (older WebViews).
 function makeUUID(){
-  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+  if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') return globalThis.crypto.randomUUID();
   let d = Date.now();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
     const r = (d + Math.random()*16) % 16 | 0;

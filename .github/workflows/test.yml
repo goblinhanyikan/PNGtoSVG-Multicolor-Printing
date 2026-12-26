@@ -1,4 +1,4 @@
-name: Geometry Regression Tests
+name: Build & Geometry Regression Tests
 
 on:
   push:
@@ -16,4 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test 'test/*.test.mjs'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:check
+      - run: npm test
